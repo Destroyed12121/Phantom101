@@ -548,6 +548,8 @@ class Footer {
                     return;
                 }
 
+                if (await this.applyCacheReset(data.c_v)) return;
+
                 this.applyRemoteConfig(data);
 
                 if (data.next) {
@@ -602,6 +604,33 @@ class Footer {
         } finally {
             this.counterSyncPending = false;
         }
+    }
+
+    // Admin "Reset all cache" sends a newer c_v; clear caches once and reload. User data stays.
+    async applyCacheReset(version) {
+        const next = Number(version) || 0;
+        const KEY = 'phantom_cache_reset_v';
+        let seen;
+        try { seen = localStorage.getItem(KEY); } catch { return false; }
+        if (seen === null) {
+            try { localStorage.setItem(KEY, String(next)); } catch { }
+            return false;
+        }
+        if (!next || next <= Number(seen)) return false;
+        try { localStorage.setItem(KEY, String(next)); } catch { return false; }
+
+        if ('caches' in window) {
+            try { await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch { }
+        }
+        const cacheKey = /cache|_catalog_|_shots$|^phantom_server_config|^phantom_news_shared$/i;
+        try {
+            Object.keys(localStorage).filter(k => k !== KEY && cacheKey.test(k)).forEach(k => localStorage.removeItem(k));
+        } catch { }
+        try {
+            Object.keys(sessionStorage).filter(k => /cache|popularity/i.test(k)).forEach(k => sessionStorage.removeItem(k));
+        } catch { }
+        location.reload();
+        return true;
     }
 
     applyRemoteConfig(data) {

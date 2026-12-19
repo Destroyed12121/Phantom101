@@ -10,10 +10,13 @@ class MiniPlayer {
             isSeeking: false,
             isReady: false,
             dismissed: false,
-            dismissedTrackKey: localStorage.getItem('mp_dismissed_track')
+            dismissedTrackKey: null
         };
 
-        sessionStorage.removeItem('mp_dismissed');
+        try {
+            localStorage.removeItem('mp_dismissed_track');
+            sessionStorage.removeItem('mp_dismissed');
+        } catch (e) { }
 
        if (window.Settings) {
             window.Settings.onChange((s) => {
@@ -311,17 +314,13 @@ class MiniPlayer {
         });
     }
 
+    // force = hidden by the miniplayer setting, so keep the song; otherwise the user closed it, so forget it.
     close(force = false) {
-        if (!force) {
-            this.state.dismissed = true;
-            const key = this.trackKey(this.state.currentTrack);
-            if (key) {
-                this.state.dismissedTrackKey = key;
-                localStorage.setItem('mp_dismissed_track', key);
-            }
-            sessionStorage.removeItem('mp_dismissed');
-        }
-        if (window.AudioEngine && window.AudioEngine.state.isPlaying) {
+        if (!force && window.AudioEngine?.stop) {
+            window.AudioEngine.stop();
+            this.state.currentTrack = null;
+            this.state.isPlaying = false;
+        } else if (window.AudioEngine?.state.isPlaying) {
             window.AudioEngine.pause();
         }
         this.syncVisibility();

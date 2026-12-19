@@ -343,13 +343,30 @@ class AudioEngine {
     }
 
     pause() {
+        this._haltPlayback();
+        this.saveState();
+        this._notifyUI();
+    }
+
+    // Closing the miniplayer forgets the song, so it can't come back after a reload or cache clear.
+    stop() {
+        this._haltPlayback();
+        this._forgetTrack();
+    }
+
+    _haltPlayback() {
         this.state.isPlaying = false;
         this._stopTimer();
         this._clearDirectStartTimer();
         if (this.state.source === 'youtube-relay') this._stopRelayFrame();
         else if (this.state.source === 'preview') this.audio?.pause();
         else this._pauseDirectPlayer();
-        this.saveState();
+    }
+
+    _forgetTrack() {
+        Object.assign(this.state, { isPlaying: false, currentTime: 0, duration: 0, currentTrack: null, playlist: [], originalPlaylist: [], index: -1 });
+        this._hasSaved = false;
+        try { localStorage.removeItem(this.storageKey); } catch (e) { }
         this._notifyUI();
     }
 
@@ -784,6 +801,7 @@ class AudioEngine {
             const parsed = JSON.parse(saved);
             if (Date.now() - (parsed.timestamp || 0) > 2 * 60 * 60 * 1000) return;
             Object.assign(this.state, parsed);
+            this._hasSaved = true;
             this._normalizeSource();
         } catch (e) { }
     }
@@ -796,6 +814,20 @@ class AudioEngine {
 
     saveState() {
         if (window.__phantomNoPlayerSave) return;
+        if (!this.state.currentTrack) {
+            if (this._hasSaved) {
+                try { localStorage.removeItem(this.storageKey); } catch (e) { }
+                this._hasSaved = false;
+            }
+            return;
+        }
+        // Saved state vanished while paused: storage was cleared, so don't write the song back.
+        let stored = '';
+        try { stored = localStorage.getItem(this.storageKey); } catch (e) { }
+        if (this._hasSaved && stored === null && !this.state.isPlaying) {
+            this._forgetTrack();
+            return;
+        }
         if (this.state.isPlaying || !this.state.timestamp) this.state.timestamp = Date.now();
         const save = {
             currentTrack: this.state.currentTrack,
@@ -811,7 +843,10 @@ class AudioEngine {
             repeatMode: this.state.repeatMode,
             timestamp: this.state.timestamp
         };
-        localStorage.setItem(this.storageKey, JSON.stringify(save));
+        try {
+            localStorage.setItem(this.storageKey, JSON.stringify(save));
+            this._hasSaved = true;
+        } catch (e) { }
     }
 
     _checkAutoResume() {
