@@ -74,8 +74,6 @@ body.mv-locked { overflow: hidden; }
 .mv-star i { font-size: 0.82em; }
 .mv-soon { padding: 1px 6px; border-radius: 5px; background: #fff; color: #000; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 
-.mv-theaters { background: #f59e0b; color: #1a1205; }
-.mv-card.is-theaters .mv-card-poster img { filter: saturate(0.6) brightness(0.8); }
 
 .mv-browse { position: relative; z-index: 2; margin-top: calc(var(--mv-overlap) * -1); padding-bottom: 48px; }
 .mv-row { margin-bottom: 30px; }

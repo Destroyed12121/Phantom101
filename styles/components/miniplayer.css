@@ -108,7 +108,7 @@
 
 .miniplayer.docked {
     height: 44px;
-    max-width: 380px;
+    max-width: 280px;
     min-width: 0;
     flex: 1 1 auto;
     gap: 6px;
@@ -139,6 +139,10 @@
 
 .miniplayer.docked .mp-box-content {
     display: contents;
+}
+
+.miniplayer.docked .mp-box-controls button {
+    width: 26px;
 }
 
 .miniplayer.docked .mp-close-btn {

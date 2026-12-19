@@ -213,33 +213,7 @@ function cardBody(item) {
             <div class="mv-card-text"><div class="mv-card-title">${esc(title)}</div><div class="mv-card-meta">${meta}</div></div>`;
 }
 
-const availQueue = [];
-let availRunning = 0;
-
-function queueAvailability(card, item) {
-    const d = releaseOf(item);
-    if (item.media_type !== 'movie' || !d || d > today() || d < day(-150)) return;
-    availQueue.push([card, item]);
-    requestAnimationFrame(pumpAvailability);
-}
-
-function pumpAvailability() {
-    while (availRunning < 4 && availQueue.length) {
-        const [card, item] = availQueue.shift();
-        if (!card.isConnected) continue;
-        availRunning++;
-        movieAvailability(item).then(a => {
-            if (!a.ok && card.isConnected) {
-                card.classList.add('is-theaters');
-                const meta = card.querySelector('.mv-card-meta');
-                if (meta) meta.innerHTML = '<span class="mv-soon mv-theaters">In theaters</span>';
-            }
-        }).finally(() => { availRunning--; pumpAvailability(); });
-    }
-}
-
 function wireCard(card, item) {
-    queueAvailability(card, item);
     const btn = card.querySelector('.mv-card-list');
     paintListBtn(btn, isInMyList(item.id));
     btn.onclick = (e) => { e.stopPropagation(); toggleMyList(item); };
@@ -315,39 +289,14 @@ function closeGrid(scroll = true) {
 }
 
 async function surpriseMe() {
-    const pool = [...state.seen.values()].filter(i => i.media_type === state.tab && !isUnreleased(i) && availability.get(i.id)?.ok !== false);
+    const pool = [...state.seen.values()].filter(i => i.media_type === state.tab && !isUnreleased(i));
     if (!pool.length) return notify('info', 'Hang on', 'Still loading titles.');
     openItem(pool[Math.floor(Math.random() * pool.length)]);
 }
 
-const availability = new Map();
-
-async function movieAvailability(m) {
-    const d = releaseOf(m);
-    if (d && d > today()) return { ok: false, msg: `Releases ${formatDate(d)}.` };
-    if (d && d < day(-150)) return { ok: true };
-    if (availability.has(m.id)) return availability.get(m.id);
-    try {
-        const data = await Promise.race([tmdb(`/movie/${Number(m.id)}/release_dates`), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))]);
-        const now = Date.now();
-        let home = false, theaters = false;
-        for (const c of data.results || []) for (const r of c.release_dates || []) {
-            if (Date.parse(r.release_date) > now) continue;
-            if (r.type >= 4) home = true;
-            else if (r.type === 2 || r.type === 3) theaters = true;
-        }
-        const result = home ? { ok: true }
-            : theaters ? { ok: false, msg: "It's only in theaters right now. It'll be playable once it's out at home." }
-            : { ok: false, msg: 'It has no home release yet.' };
-        availability.set(m.id, result);
-        return result;
-    } catch (e) { return { ok: true }; }
-}
-
-async function openItem(item) {
+function openItem(item) {
     if ((item.media_type || state.tab) === 'tv') return openSeasonExplorer(item);
-    const a = await movieAvailability(item);
-    if (!a.ok) return notify('info', `${item.title || item.name} isn't out yet`, a.msg);
+    if (isUnreleased(item)) return notify('info', `${item.title || item.name} isn't out yet`, `Releases ${formatDate(releaseOf(item))}.`);
     playMedia(item, 'movie');
 }
 

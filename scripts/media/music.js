@@ -5,8 +5,6 @@ const SEARCH_EP = "https://musicsearch.leelive2021.workers.dev/?term=";
 let isPlaying = false;
 let currentTrack = null;
 let currentPlaylist = [];
-let originalPlaylist = [];
-let currentIndex = -1;
 let isShuffled = false;
 let isRadioMode = (window.Settings ? window.Settings.get('radioMode') : localStorage.getItem('phantom_radio_mode')) === 'true';
 let isRepeat = false;
@@ -18,11 +16,9 @@ if (!playlists.some(p => p.name === 'Favorites')) {
 let searchTimeout;
 let isMuted = false;
 let lastVolume = (window.Settings ? window.Settings.get('volume') : parseInt(localStorage.getItem('phantom_last_volume'))) || 100;
-let syncTimer = null;
 let recentlyPlayed = JSON.parse(localStorage.getItem('phantom_music_recent')) || [];
 let lastLyricInteraction = 0;
-let nextTrackReady = false;
-let nextTrackData = null;
+let nextPrefetched = false;
 let lastActiveLine = null;
 
 const $ = id => document.getElementById(id);
@@ -45,6 +41,7 @@ const repeatBtn = $('repeatBtn');
 const likeBtn = $('likeBtn');
 const radioBtn = $('radioBtn');
 const radioBadge = $('radioBadge');
+const previewBadge = $('previewBadge');
 const lyricsContent = $('lyricsContent');
 const sidebar = $('sidebar');
 const mobileMenuBtn = $('mobileMenuBtn');
@@ -128,8 +125,6 @@ document.addEventListener('DOMContentLoaded', () => {
     $('confirmPlaylist')?.addEventListener('click', createNewPlaylist);
 
 
-    startSyncTimer();
-
     const syncWithAE = () => {
         if (window.AudioEngine) {
             const data = window.AudioEngine.state;
@@ -150,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 updatePlayBtn();
                 updateRadioUI();
+                previewBadge?.classList.toggle('show', data.source === 'preview');
                 shuffleBtn?.classList.toggle('active', isShuffled);
                 repeatBtn?.classList.toggle('active', isRepeat);
                 updateProgressLocal(data.currentTime, data.duration);
@@ -179,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         updatePlayBtn();
         updateRadioUI();
+        previewBadge?.classList.toggle('show', data.source === 'preview');
         shuffleBtn?.classList.toggle('active', isShuffled);
         repeatBtn?.classList.toggle('active', isRepeat);
         updateProgressLocal(data.currentTime, data.duration);
@@ -188,14 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('phantom-audio-ready', syncWithAE);
     syncWithAE();
 
-    if (window.YouTubeHelper && window.YouTubeHelper.ensureApi) {
-        window.YouTubeHelper.ensureApi();
-    } else if (!window.YT) {
-        const tag = document.createElement('script');
-        tag.src = "https://www.youtube.com/iframe_api";
-        const firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-    }
+    window.YouTubeHelper?.ensureApi?.();
 });
 
 function showNewPlaylistPrompt() {
@@ -406,18 +396,13 @@ window.addSearchResultToPlaylist = (idx) => {
 
 function playSongWithContext(song, playlist, index) {
     currentPlaylist = [...playlist];
-    originalPlaylist = [...playlist];
-    playSong(song.trackName, song.artistName, song.artworkUrl100, song.genre, song.previewUrl, index);
+    playSong(song.trackName, song.artistName, song.artworkUrl100, song.genre, song.previewUrl);
 }
 
-function playSong(title, artist, artwork, genre = '', previewUrl = '', index = -1) {
-    console.log('Playing:', title, 'by', artist);
-
+function playSong(title, artist, artwork, genre = '', previewUrl = '') {
     currentTrack = { title, artist, artwork, genre, previewUrl };
     updateTrackUI();
     addToRecentlyPlayed({ trackName: title, artistName: artist, artworkUrl100: artwork, genre, previewUrl });
-
-    if (index !== -1) currentIndex = index;
 
     isPlaying = true;
     updatePlayBtn();
@@ -451,9 +436,7 @@ function updateTrackUI() {
 
     updateLikeBtn();
     fetchLyrics(artist, title);
-    
-    nextTrackReady = false;
-    nextTrackData = null;
+    nextPrefetched = false;
 }
 
 function togglePlayback() {
@@ -467,13 +450,6 @@ function togglePlayback() {
 }
 
 
-let radioFetching = false;
-async function startRadio() {
-    if (currentPlaylist.length > 0 && currentIndex >= currentPlaylist.length - 1) {
-        isPlaying = false;
-        updatePlayBtn();
-    }
-}
 
 function toggleRadioMode() {
     if (window.AudioEngine) {
@@ -488,7 +464,6 @@ function toggleRadioMode() {
     }
     updateRadioUI();
     notify('info', 'Radio', isRadioMode ? 'Enabled' : 'Disabled');
-    if (isRadioMode) startRadio();
 }
 
 function updateRadioUI() {
@@ -496,24 +471,12 @@ function updateRadioUI() {
     radioBadge?.classList.toggle('show', isRadioMode);
 }
 
-async function preFetchNext() {
-    if (nextTrackReady || currentIndex >= currentPlaylist.length - 1) return;
-    
-    const nextIdx = currentIndex + 1;
-    const next = currentPlaylist[nextIdx];
-    if (!next) return;
-    
-    console.log('[Buffering] Pre-fetching:', next.trackName);
-
-    const source = window.AudioEngine?.state.source || 'youtube';
-    if ((source === 'youtube' || source === 'youtube-relay') && window.YouTubeHelper) {
-        try {
-            const videoId = await window.YouTubeHelper.lookupId(`${next.trackName} ${next.artistName} audio`);
-            if (videoId) console.log('[Buffering] YT ID resolved:', videoId);
-        } catch (e) { console.warn('[Buffering] YT Pre-fetch failed', e); }
-    }
-    
-    nextTrackReady = true;
+function prefetchNext() {
+    if (nextPrefetched) return;
+    nextPrefetched = true;
+    const s = window.AudioEngine?.state;
+    const next = s?.playlist?.[s.index + 1];
+    if (next) window.AudioEngine.prefetch?.(next);
 }
 
 function fetchLyrics(artist, title) {
@@ -542,7 +505,7 @@ function fetchLyrics(artist, title) {
                 localStorage.setItem(cacheKey, JSON.stringify(parsed));
                 renderLyrics(parsed);
             } else if (data.plainLyrics) {
-                lyricsContent.innerHTML = data.plainLyrics.replace(/\n/g, '<br>');
+                lyricsContent.innerHTML = esc(data.plainLyrics).replace(/\n/g, '<br>');
             } else {
                 lyricsContent.innerHTML = '<div class="lyrics-line">Lyrics not found</div>';
             }
@@ -580,14 +543,6 @@ window.seekTo = (time) => {
     } catch (e) { }
 };
 
-function startSyncTimer() {
-    if (syncTimer) clearInterval(syncTimer);
-    syncTimer = setInterval(updateProgress, 100);
-}
-
-function updateProgress() {
-    if (window.AudioEngine && window.AudioEngine.state.currentTrack) return;
-}
 
 function updateProgressLocal(curr, dur) {
     if (dur > 0 && !isNaN(dur)) {
@@ -595,13 +550,7 @@ function updateProgressLocal(curr, dur) {
         currentTimeEl.textContent = formatTime(curr);
         totalTimeEl.textContent = formatTime(dur);
 
-        if (dur - curr < 20) {
-            preFetchNext();
-        }
-        
-        if (isRadioMode && (currentPlaylist.length - currentIndex < 3)) {
-            startRadio();
-        }
+        if (dur - curr < 20) prefetchNext();
 
         const lines = document.querySelectorAll('.lyrics-line[data-time]');
         let activeIdx = -1;

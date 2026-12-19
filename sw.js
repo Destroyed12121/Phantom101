@@ -1,4 +1,4 @@
-const CACHE_NAME = 'phantom-offline-v21';
+const CACHE_NAME = 'phantom-offline-v22';
 // Less used pages (music, player, settings, code, legal) are cached at runtime on first visit.
 const ASSETS_TO_CACHE = [
     './',
