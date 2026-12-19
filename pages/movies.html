@@ -7,140 +7,101 @@
     <title>Movies - Phantom</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta name="referrer" content="origin">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
+    <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="../styles/base/main.css">
     <link rel="stylesheet" href="../components/topbar.css">
-    <link rel="stylesheet" href="../styles/layout.css">
-    <link rel="stylesheet" href="../styles/search.css">
-    <link rel="stylesheet" href="../styles/card.css">
-    <link rel="stylesheet" href="../styles/movies.css">
-    <link rel="stylesheet" href="../styles/background.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/components/media-shell.css">
+    <link rel="stylesheet" href="../styles/pages/movies.css">
+    <link rel="stylesheet" href="../styles/base/background.css">
+    <script src="../scripts/core/utils.js" defer></script>
 </head>
 
-<body>
+<body class="mv-body">
     <script src="../components/topbar.js"></script>
+    <script src="../scripts/ui/controls.js" defer></script>
 
-    <div class="movies-page">
-        <header class="page-header">
-            <h1 class="page-title">Movies & TV</h1>
-            <p class="page-subtitle" id="quote-display">Loading...</p>
-        </header>
+    <div class="mv" id="mv">
+        <section class="mv-hero is-loading" id="mv-hero">
+            <div class="mv-hero-bg">
+                <img class="mv-hero-img" alt="" decoding="async">
+                <img class="mv-hero-img" alt="" decoding="async">
+            </div>
+            <div class="mv-hero-shade"></div>
 
-        <div class="controls">
-            <div class="search-box">
-                <i class="fa-solid fa-search"></i>
-                <input type="text" id="search-input" placeholder="Search movies & TV...">
-                <div class="search-suggestions" id="suggestions"></div>
-            </div>
-            <div class="tab-toggle">
-                <button class="tab-btn active" id="movies-tab">Movies</button>
-                <button class="tab-btn" id="tv-tab">TV Shows</button>
-            </div>
-            <div class="select-wrapper">
-                <select id="genre-select">
-                    <option value="">All Genres</option>
-                </select>
-            </div>
-            <button id="random-btn" class="control-btn" title="Random Movie/TV">
-                <i class="fa-solid fa-dice"></i>
-            </button>
-        </div>
-
-        <div class="controls pills-row">
-            <div class="category-pills" id="category-pills">
-                <button class="category-pill active" data-cat="featured">Featured</button>
-                <button class="category-pill" data-cat="popular">Popular</button>
-                <button class="category-pill" data-cat="top_rated">Top Rated</button>
-                <button class="category-pill" data-cat="now_playing">Now Playing</button>
-                <button class="category-pill" data-cat="upcoming">Upcoming</button>
-                <button class="category-pill" data-cat="my_list">My List</button>
-            </div>
-        </div>
-
-        <!-- Top 10 Worldwide Section -->
-        <div id="top10-section" class="top10-section" style="display: none;">
-            <div class="top10-header">
-                <div class="top10-title-group">
-                    <i class="fa-solid fa-fire" style="color: #ff6b35;"></i>
-                    <h2 class="top10-title">Top 10 Worldwide</h2>
+            <div class="mv-toolbar">
+                <div class="mv-seg" id="mv-seg">
+                    <button type="button" class="mv-seg-btn is-active" data-tab="movie">Movies</button>
+                    <button type="button" class="mv-seg-btn" data-tab="tv">TV Shows</button>
                 </div>
-                <div class="top10-tabs">
-                    <button class="top10-tab active" id="top10-movies-tab" data-type="movie">Movies</button>
-                    <button class="top10-tab" id="top10-tv-tab" data-type="series">TV Shows</button>
+                <div class="mv-select">
+                    <select id="genre-select">
+                        <option value="">Genres</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="mv-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Search movies & shows" autocomplete="off" spellcheck="false">
+                    <div class="mv-suggest" id="suggestions"></div>
+                </div>
+                <button type="button" class="mv-icon-btn" id="random-btn" title="Surprise me"><i class="fa-solid fa-shuffle"></i></button>
+            </div>
+
+            <div class="mv-hero-content">
+                <div class="mv-hero-eyebrow"><i class="fa-solid fa-fire" id="mv-hero-eyebrow-icon"></i> <span id="mv-hero-eyebrow"></span></div>
+                <h1 class="mv-hero-title" id="mv-hero-title">Movies & TV</h1>
+                <div class="mv-hero-meta" id="mv-hero-meta"></div>
+                <p class="mv-hero-overview" id="mv-hero-overview"></p>
+                <div class="mv-hero-actions">
+                    <button type="button" class="mv-btn-play" id="mv-hero-play"><i class="fa-solid fa-play"></i> <span id="mv-hero-play-label">Play</span></button>
+                    <button type="button" class="mv-btn-ghost" id="mv-hero-list"><i class="fa-solid fa-plus"></i> My List</button>
                 </div>
             </div>
-            <div class="top10-scroll-wrapper">
-                <button class="top10-scroll-btn top10-scroll-left" id="top10-scroll-left" aria-label="Scroll left">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <div class="top10-track" id="top10-track">
-                    <!-- Cards injected by JS -->
+
+            <div class="mv-hero-pager" id="mv-hero-pager"></div>
+        </section>
+
+        <main class="mv-browse" id="mv-browse"></main>
+
+        <section class="mv-gridview" id="mv-gridview" hidden>
+            <div class="mv-gridview-head">
+                <button type="button" class="mv-icon-btn" id="mv-grid-back" title="Back"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2 id="mv-grid-title"></h2>
+            </div>
+            <div class="mv-grid" id="mv-grid"></div>
+        </section>
+    </div>
+
+    <div class="mv-modal" id="season-explorer" hidden>
+        <div class="mv-modal-panel">
+            <div class="mv-modal-head" id="mv-modal-head">
+                <button type="button" class="mv-icon-btn mv-modal-close" id="season-explorer-close"><i class="fa-solid fa-xmark"></i></button>
+                <div class="mv-modal-titles">
+                    <h2 id="show-title"></h2>
+                    <div class="mv-modal-meta" id="show-meta"></div>
                 </div>
-                <button class="top10-scroll-btn top10-scroll-right" id="top10-scroll-right" aria-label="Scroll right">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
             </div>
-            <div class="top10-cache-note" id="top10-cache-note"></div>
-        </div>
-
-
-        <div id="continue-watching-section" style="display: none;">
-            <div class="section-header">
-                <i class="fa-solid fa-clock-rotate-left"></i> Continue Watching
-            </div>
-            <div class="media-grid" id="continue-watching-grid" style="padding-top: 0;"></div>
-        </div>
-
-        <div id="my-list-section" style="display: none;">
-            <div class="section-header">
-                <i class="fa-solid fa-bookmark"></i> My List
-            </div>
-            <div class="media-grid" id="my-list-grid" style="padding-top: 0;"></div>
-        </div>
-
-        <div class="media-grid" id="media-grid">
-            <div class="media-card">
-                <div class="skeleton" style="width:100%;height:100%;"></div>
-            </div>
-            <div class="media-card">
-                <div class="skeleton" style="width:100%;height:100%;"></div>
-            </div>
-            <div class="media-card">
-                <div class="skeleton" style="width:100%;height:100%;"></div>
-            </div>
-            <div class="media-card">
-                <div class="skeleton" style="width:100%;height:100%;"></div>
-            </div>
-            <div class="media-card">
-                <div class="skeleton" style="width:100%;height:100%;"></div>
-            </div>
-            <div class="media-card">
-                <div class="skeleton" style="width:100%;height:100%;"></div>
+            <div class="mv-modal-body">
+                <div class="seasons-list" id="seasons-list"></div>
+                <div class="episodes-list" id="episodes-list"></div>
             </div>
         </div>
     </div>
 
-
-
-    <!-- Season Explorer -->
-    <div class="season-explorer" id="season-explorer">
-        <div class="season-explorer-header">
-            <span class="season-explorer-title" id="show-title">Select Episode</span>
-            <button class="season-explorer-close" onclick="closeSeasonExplorer()"><i
-                    class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="seasons-list" id="seasons-list"></div>
-        <div class="episodes-list" id="episodes-list"></div>
-    </div>
-
-
-    <script src="../scripts/notifications.js"></script>
+    <script src="../scripts/core/notifications.js"></script>
     <script src="../config.js"></script>
-    <script src="../scripts/settings.js"></script>
-    <script src="../scripts/background.js"></script>
-    <script src="../scripts/quotes.js"></script>
-    <script src="../scripts/movies.js"></script>
-
+    <script src="../scripts/core/settings.js"></script>
+    <script src="../scripts/core/background.js"></script>
+    <script src="../scripts/media/continue-watching.js"></script>
+    <script src="../scripts/media/movies.js"></script>
+    <script src="../components/back-to-top.js"></script>
     <script src="../components/footer.js"></script>
 </body>
 

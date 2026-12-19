@@ -6,92 +6,241 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Player - Phantom</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="stylesheet" href="../styles/base/main.css">
+    <link rel="stylesheet" href="../styles/base/background.css">
     <link rel="stylesheet" href="../components/topbar.css">
-    <link rel="stylesheet" href="../styles/player.css?v=2">
-    <link rel="stylesheet" href="../styles/background.css">
+    <link rel="stylesheet" href="../styles/pages/player.css?v=7">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
     <script src="../config.js"></script>
-    <script src="../scripts/settings.js"></script>
-    <script>Settings.apply();</script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.js"></script>
+    <script src="../scripts/core/settings.js" defer></script>
+    <script>window.addEventListener('DOMContentLoaded', function () { if (window.Settings && Settings.apply) Settings.apply(); });</script>
+    <script src="../scripts/core/utils.js" defer></script>
+    <script src="../scripts/core/notifications.js" defer></script>
+    <script src="../components/topbar.js" defer></script>
 </head>
 
-<body>
-    <script src="../components/topbar.js"></script>
+<body class="player-body">
+    <script src="../scripts/ui/controls.js" defer></script>
     <div id="player-ambiance" class="player-ambiance"></div>
 
-    <div class="player-page">
-
-
+    <main class="player-page">
         <div class="player-container">
-            <div class="player-frame-wrapper" id="frame-wrapper">
-                <div class="player-frame-content">
-                    <iframe class="player-frame" id="game-frame" allowfullscreen></iframe>
-                    <video class="player-frame" id="video-frame" style="display:none;" controls autoplay
-                        playsinline></video>
-                </div>
-                <div class="player-chat-container" id="chat-container" style="display:none;">
-                    <iframe id="chat-frame" src="" height="100%" width="100%"></iframe>
+            <nav class="player-crumbs" aria-label="Breadcrumb">
+                <a class="player-back" href="../index2.html" aria-label="Go back">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <span id="player-back-label">Home</span>
+                </a>
+                <span class="player-crumb-sep" aria-hidden="true">/</span>
+                <span class="player-crumb-current" id="player-crumb-title"></span>
+            </nav>
+
+            <div class="player-screen" id="frame-wrapper">
+                <div class="player-stage">
+                    <div class="player-frame-content">
+                        <iframe class="player-frame" id="game-frame" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                        <video class="player-frame" id="video-frame" style="display:none;" controls autoplay playsinline></video>
+                        <div class="player-loading-overlay active" id="player-loading">
+                            <div class="player-loading-backdrop" id="player-loading-backdrop"></div>
+                            <div class="player-loading-card">
+                                <span class="player-loading-ring" aria-hidden="true"></span>
+                                <span class="player-eyebrow" id="player-loading-eyebrow">Loading</span>
+                                <p class="player-loading-title" id="player-loading-title">Loading...</p>
+                                <p class="player-loading-sub" id="player-loading-status" aria-live="polite">Loading source...</p>
+                                <div class="player-loading-actions">
+                                    <button class="player-btn player-btn-solid" id="btn-loading-rescue" type="button" hidden>
+                                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                                        <span>Retry</span>
+                                    </button>
+                                    <button class="player-btn" id="btn-loading-close" type="button" hidden>
+                                        <span>Dismiss</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="player-notice" id="player-notice" role="status" hidden>
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                            <span class="player-notice-text" id="player-notice-text"></span>
+                            <button class="player-notice-btn" id="player-notice-reload" type="button">Reload</button>
+                            <button class="player-notice-close" id="player-notice-close" type="button" aria-label="Dismiss">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="player-chat-container" id="chat-container" style="display:none;">
+                        <iframe id="chat-frame" title="Chat" height="100%" width="100%" loading="lazy"></iframe>
+                    </div>
                 </div>
             </div>
 
-            <div class="player-controls" id="controls">
-                <!-- Dynamic Controls -->
-                <div id="movie-controls" class="player-movie-controls" style="display:none;">
-                    <div class="player-control-group">
-                        <span class="player-control-label">Provider</span>
-                        <select id="provider-select" class="provider-select"></select>
+            <section class="player-bar" id="player-bar">
+                <div class="player-identity">
+                    <img class="player-thumb" id="player-thumb" alt="" width="56" height="56" decoding="async" hidden>
+                    <div class="player-bar-titles">
+                        <h1 class="player-title" id="player-title">Loading...</h1>
+                        <div class="player-meta-row">
+                            <span class="player-chip" id="player-meta" hidden></span>
+                            <span class="player-developer" id="player-developer" hidden></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="player-bar-actions">
+                    <div class="player-ep-nav" id="player-ep-nav" hidden>
+                        <button class="player-btn player-btn-icon" id="btn-prev-ep" type="button" title="Previous episode" aria-label="Previous episode">
+                            <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+                        </button>
+                        <button class="player-btn" id="btn-next-ep" type="button" title="Next episode">
+                            <span>Next ep</span>
+                            <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button class="player-btn" id="btn-chat-top" type="button" style="display:none;">
+                        <i class="fa-solid fa-comment" aria-hidden="true"></i>
+                        <span>Chat</span>
+                    </button>
+                    <button class="player-btn player-btn-icon" id="btn-reload" type="button" title="Reload (R)" aria-label="Reload">
+                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                    </button>
+                    <button class="player-btn player-btn-icon" id="btn-theater" type="button" title="Theater mode (T)" aria-label="Theater mode" aria-pressed="false">
+                        <i class="fa-solid fa-tv" aria-hidden="true"></i>
+                    </button>
+                    <button class="player-btn" id="btn-fullscreen" type="button" title="Fullscreen (F)">
+                        <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                        <span>Fullscreen</span>
+                    </button>
+                    <button class="player-btn player-btn-icon" id="btn-player-menu" type="button" title="More options"
+                        aria-label="Open player menu" aria-expanded="false" aria-controls="player-menu">
+                        <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="player-menu" id="player-menu" hidden>
+                    <div class="player-menu-main" id="player-menu-main">
+                        <button class="player-menu-item" id="btn-source-panel" type="button" style="display:none;">
+                            <i class="fa-solid fa-signal"></i>
+                            <span>Source</span>
+                            <span class="player-menu-trailing player-source-summary">
+                                <span id="source-menu-value">Loading</span>
+                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                            </span>
+                        </button>
+                        <button class="player-menu-item" id="btn-chat" type="button" style="display:none;">
+                            <i class="fa-solid fa-comment"></i>
+                            <span>Chat</span>
+                            <span class="player-menu-trailing"><kbd>C</kbd></span>
+                        </button>
+                        <button class="player-menu-item" id="btn-download" type="button" style="display:none;">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download</span>
+                        </button>
+                        <button class="player-menu-item" id="btn-newtab" type="button">
+                            <i class="fa-solid fa-up-right-from-square"></i>
+                            <span>Open in new tab</span>
+                        </button>
+                        <label class="player-menu-item player-menu-toggle" id="player-proxy-item" title="Toggle Proxy" style="display:none;">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>Proxy</span>
+                            <span class="toggle" id="relay-toggle" role="switch" aria-checked="false"></span>
+                        </label>
+
+                        <div id="movie-controls" class="player-movie-controls" hidden>
+                            <div class="player-control-group">
+                                <label for="provider-select">Provider</label>
+                                <select id="provider-select" class="provider-select" aria-label="Playback provider"></select>
+                            </div>
+                        </div>
+                        <div class="player-menu-keys" aria-hidden="true">
+                            <span><kbd>F</kbd> Fullscreen</span>
+                            <span><kbd>T</kbd> Theater</span>
+                            <span><kbd>R</kbd> Reload</span>
+                        </div>
                     </div>
 
-                    <label class="player-proxy-toggle" title="Toggle Proxy">
-                        <div class="toggle" id="proxy-toggle"></div>
-                        <span class="player-control-label">Proxy</span>
-                    </label>
+                    <div class="player-source-panel" id="source-panel" hidden>
+                        <div class="player-source-panel-head">
+                            <button class="player-source-back" id="source-panel-back" type="button" aria-label="Back to player options">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <div>
+                                <span class="player-control-label">Source</span>
+                                <strong>Choose provider</strong>
+                            </div>
+                        </div>
+                        <div class="player-source-list" id="source-list"></div>
+                        <div class="player-source-note" id="source-note">Choose another provider if playback does not start.</div>
+                    </div>
                 </div>
+            </section>
 
-                <button class="btn btn-secondary" id="btn-chat" style="display:none;">
-                    <i class="fa-solid fa-comment"></i> Chat
-                </button>
+            <section class="player-stats" id="player-stats" aria-label="Play stats" hidden>
+                <div class="player-stat">
+                    <span class="player-stat-label">This session</span>
+                    <strong class="player-stat-value" id="stat-session">0:00</strong>
+                </div>
+                <div class="player-stat">
+                    <span class="player-stat-label">Total played</span>
+                    <strong class="player-stat-value" id="stat-total">0s</strong>
+                </div>
+                <div class="player-stat">
+                    <span class="player-stat-label">Plays</span>
+                    <strong class="player-stat-value" id="stat-opens">1</strong>
+                </div>
+                <div class="player-stat">
+                    <span class="player-stat-label">Last played</span>
+                    <strong class="player-stat-value" id="stat-last">First time</strong>
+                </div>
+            </section>
 
-                <button class="btn btn-secondary" id="btn-download" style="display:none;">
-                    <i class="fa-solid fa-download"></i> Download
-                </button>
+            <section class="player-detail" id="player-detail" hidden>
+                <img class="player-poster" id="player-poster" alt="Poster artwork" width="168" height="252" decoding="async" loading="lazy" hidden>
+                <div class="player-detail-text">
+                    <h2 class="player-detail-heading">Overview</h2>
+                    <p class="player-desc" id="player-desc" aria-live="polite"></p>
+                </div>
+            </section>
 
-                <button class="btn btn-secondary" id="btn-reload">
-                    <i class="fa-solid fa-rotate-right"></i> Reload
-                </button>
-                <button class="btn btn-secondary" id="btn-newtab">
-                    <i class="fa-solid fa-up-right-from-square"></i> Open in New Tab
-                </button>
-                <button class="btn btn-secondary" id="btn-theater">
-                    <i class="fa-solid fa-masks-theater"></i> Theater Mode
-                </button>
-                <button class="btn btn-secondary" id="btn-fullscreen">
-                    <i class="fa-solid fa-expand"></i> Fullscreen
-                </button>
-                <button class="btn btn-secondary" id="btn-ambiance" title="Toggle Ambiance Mode">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Ambiance
-                </button>
-            </div>
+            <section class="player-rail" id="rail-recent" hidden>
+                <div class="player-rail-head">
+                    <h2 class="player-rail-title" id="rail-recent-title"></h2>
+                </div>
+                <div class="player-rail-shell">
+                    <div class="player-rail-track" id="rail-recent-track"></div>
+                </div>
+            </section>
 
-            <div class="player-info">
-                <h1 class="player-title" id="player-title">Loading...</h1>
-                <p class="player-desc" id="player-desc"></p>
-                <p class="player-quote" id="player-quote"></p>
-                <p class="theater-message" id="theater-message"
-                    style="display:none; text-align: center; color: var(--text-muted); font-size: 1.125rem; margin-top: 16px;">
-                    Enjoy your movie!</p>
-            </div>
+            <section class="player-rail" id="rail-similar" hidden>
+                <div class="player-rail-head">
+                    <h2 class="player-rail-title" id="rail-similar-title"></h2>
+                </div>
+                <div class="player-rail-shell">
+                    <div class="player-rail-track" id="rail-similar-track"></div>
+                </div>
+            </section>
+
+            <section class="player-rail" id="rail-discover" hidden>
+                <div class="player-rail-head">
+                    <h2 class="player-rail-title" id="rail-discover-title"></h2>
+                    <a class="player-rail-more" id="rail-discover-link" href="#">View all</a>
+                </div>
+                <div class="player-rail-shell">
+                    <div class="player-rail-track" id="rail-discover-track"></div>
+                </div>
+            </section>
         </div>
-    </div>
+    </main>
 
-    <script src="../scripts/background.js"></script>
-    <script src="../scripts/notifications.js"></script>
-    <script src="../scripts/quotes.js"></script>
-    <script src="../components/footer.js"></script>
-    <script src="../scripts/ambiance.js"></script>
-    <script src="../scripts/player.js"></script>
+    <script src="../scripts/core/background.js"></script>
+    <script src="../scripts/media/ambiance.js"></script>
+    <script src="../scripts/media/game-stats.js"></script>
+    <script src="../scripts/media/continue-watching.js"></script>
+    <script src="../scripts/media/youtube-helper.js"></script>
+    <script src="../discover/frame.js"></script>
+    <script src="../scripts/media/gloader.js"></script>
+    <script src="../scripts/media/player.js"></script>
 </body>
 
 </html>

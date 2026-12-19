@@ -1,0 +1,108 @@
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--z-modal, 1000);
+    opacity: 0;
+    visibility: hidden;
+    transition: all var(--transition-normal, 0.2s ease);
+    box-sizing: border-box;
+    padding: 16px;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    background: var(--chrome-bg-strong, rgba(10, 10, 10, 0.94));
+    backdrop-filter: var(--chrome-filter, blur(20px));
+    -webkit-backdrop-filter: var(--chrome-filter, blur(20px));
+    border: 1px solid var(--chrome-border, var(--glass-border));
+    box-shadow: var(--shadow-xl);
+    color: var(--text);
+    border-radius: var(--radius-xl, 16px);
+    width: min(400px, 100%);
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
+    box-sizing: border-box;
+    overflow: hidden;
+    transform: scale(0.95);
+    transition: transform var(--transition-normal, 0.2s ease);
+}
+
+.modal-overlay.show .modal {
+    transform: scale(1);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md, 16px);
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+    font-size: 1rem;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.modal-close {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: var(--radius-md, 8px);
+    transition: all var(--transition-fast, 0.1s ease);
+}
+
+.modal-close:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.modal-body {
+    padding: var(--space-md, 16px);
+    overflow-y: auto;
+    overflow-wrap: break-word;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm, 8px);
+    padding: var(--space-md, 16px);
+    border-top: 1px solid var(--border);
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    .modal-overlay {
+        align-items: flex-end;
+        padding: 12px;
+    }
+
+    .modal {
+        width: 100%;
+        max-height: calc(100dvh - 24px);
+        border-radius: var(--radius-lg, 12px);
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 14px;
+    }
+}

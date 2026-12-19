@@ -1,0 +1,467 @@
+/* Header and search reuse home.css; only top padding changes because the browser bar matches the topbar height. */
+
+body.nt .home-main {
+    padding-top: 40px;
+}
+
+.nt-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+.nt-engine {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+}
+
+.nt-engine select {
+    height: 34px;
+    padding: 0 30px 0 12px;
+    border: 1px solid var(--home-line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--home-muted);
+    font: 500 13px var(--font-sans);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: color var(--duration-fast), background var(--duration-fast);
+}
+
+.nt-engine select:hover,
+.nt-engine select:focus-visible {
+    background: var(--chrome-hover);
+    color: var(--text);
+}
+
+.nt-engine select option {
+    background: #111;
+    color: #fff;
+}
+
+.nt-engine i {
+    position: absolute;
+    right: 11px;
+    color: var(--home-muted);
+    font-size: 10px;
+    pointer-events: none;
+}
+
+.omnibox:focus-within .omnibox-bar {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--home-line));
+    background: var(--chrome-bg-strong);
+}
+
+.omnibox .suggestions-dropdown {
+    top: calc(100% + 8px);
+    border-radius: 18px;
+}
+
+/* Below the search. Its minimum matches the homepage shelf so the header lands in the same place. */
+
+.nt-below {
+    width: min(100%, 660px);
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+}
+
+.nt-section {
+    width: 100%;
+}
+
+
+.nt-tiles {
+    display: grid;
+    grid-template-columns: repeat(5, 92px);
+    justify-content: center;
+    gap: 12px 8px;
+}
+
+.nt-tile-wrap {
+    position: relative;
+}
+
+.nt-tile {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--home-muted);
+    font: 500 12px var(--font-sans);
+    cursor: pointer;
+    transition: color var(--duration-fast);
+}
+
+.nt-tile:hover,
+.nt-tile:focus-visible {
+    color: var(--text);
+}
+
+.nt-icon {
+    --c: var(--accent);
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--home-line);
+    border-radius: 17px;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    box-shadow: var(--shadow-md);
+    transition: transform 0.22s var(--ease-out), border-color 0.22s, background 0.22s;
+}
+
+.nt-tile:hover .nt-icon,
+.nt-tile:focus-visible .nt-icon {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--c) 60%, transparent);
+    background: color-mix(in srgb, var(--c) 10%, color-mix(in srgb, var(--bg) 80%, transparent));
+}
+
+.nt-tile:active .nt-icon {
+    transform: translateY(-1px) scale(0.96);
+}
+
+.nt-glyph {
+    width: 24px;
+    height: 24px;
+    background: var(--c);
+    -webkit-mask: var(--m) center / contain no-repeat;
+    mask: var(--m) center / contain no-repeat;
+}
+
+.nt-icon img {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+}
+
+.nt-letter {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.nt-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nt-tile.is-add .nt-icon {
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+    color: var(--home-muted);
+    font-size: 16px;
+}
+
+.nt-tile-x {
+    position: absolute;
+    top: 0;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--home-line);
+    border-radius: 50%;
+    background: var(--chrome-bg-strong);
+    color: var(--home-muted);
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity var(--duration-fast), transform var(--duration-fast), color var(--duration-fast);
+}
+
+.nt-tile-wrap:hover .nt-tile-x,
+.nt-tile-x:focus-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.nt-tile-x:hover {
+    color: var(--text);
+}
+
+.nt-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: min(100%, 520px);
+    margin: 18px auto 0;
+    padding: 10px;
+    border: 1px solid var(--home-line);
+    border-radius: 16px;
+    background: var(--chrome-bg-strong);
+    box-shadow: var(--shadow-lg);
+}
+
+.nt-add input {
+    flex: 1 1 150px;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--home-line);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    color: var(--text);
+    font: 14px var(--font-sans);
+    outline: none;
+}
+
+.nt-add input::placeholder {
+    color: var(--home-muted);
+}
+
+.nt-add input:focus {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.nt-add-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.nt-pill {
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--home-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: 600 13px var(--font-sans);
+    cursor: pointer;
+}
+
+.nt-pill:hover {
+    background: var(--chrome-hover);
+}
+
+.nt-pill.is-primary {
+    border-color: transparent;
+    background: var(--text);
+    color: var(--bg);
+}
+
+.nt-pill.is-primary:hover {
+    opacity: 0.88;
+}
+
+.nt-link {
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--home-muted);
+    font: 500 12.5px var(--font-sans);
+    cursor: pointer;
+}
+
+.nt-link:hover {
+    color: var(--text);
+    background: var(--chrome-hover);
+}
+
+.nt-link.is-armed {
+    color: var(--error);
+}
+
+#restore-defaults:not([hidden]) {
+    display: block;
+    margin: 12px auto 0;
+}
+
+
+.nt-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 6px 10px;
+}
+
+.nt-section-head h2 {
+    margin: 0;
+    line-height: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nt-recent-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid var(--home-line);
+    border-radius: 18px;
+    background: var(--chrome-bg);
+    backdrop-filter: var(--chrome-filter);
+    -webkit-backdrop-filter: var(--chrome-filter);
+}
+
+.nt-recent-list li {
+    position: relative;
+    min-width: 0;
+}
+
+.nt-recent-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 44px 8px 8px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nt-recent-item:hover,
+.nt-recent-item:focus-visible {
+    background: var(--chrome-hover);
+}
+
+.nt-recent-icon {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--home-muted);
+    font-size: 13px;
+}
+
+.nt-recent-icon img {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+}
+
+.nt-recent-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nt-recent-title,
+.nt-recent-url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nt-recent-title {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.nt-recent-url {
+    color: var(--home-muted);
+    font-size: 11.5px;
+}
+
+.nt-recent-time {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: var(--home-muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.nt-recent-x {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--home-muted);
+    font-size: 11px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-50%);
+}
+
+.nt-recent-list li:hover .nt-recent-x,
+.nt-recent-x:focus-visible {
+    opacity: 1;
+}
+
+.nt-recent-list li:hover .nt-recent-time,
+.nt-recent-list li:focus-within .nt-recent-time {
+    opacity: 0;
+}
+
+.nt-recent-x:hover {
+    background: var(--chrome-hover);
+    color: var(--text);
+}
+
+@media (hover: none) {
+    .nt-tile-x,
+    .nt-recent-x {
+        opacity: 1;
+        transform: none;
+    }
+
+    .nt-recent-x {
+        transform: translateY(-50%);
+    }
+
+    .nt-recent-time {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .nt-engine select {
+        padding: 0 26px 0 10px;
+    }
+
+    .nt-tiles {
+        grid-template-columns: repeat(4, minmax(0, 76px));
+    }
+
+    .nt-recent-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nt-icon {
+        transition: none;
+    }
+}

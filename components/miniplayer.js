@@ -9,17 +9,13 @@ class MiniPlayer {
             isVisible: false,
             isSeeking: false,
             isReady: false,
-            dismissed: sessionStorage.getItem('mp_dismissed') === 'true'
+            dismissed: false,
+            dismissedTrackKey: localStorage.getItem('mp_dismissed_track')
         };
 
-        // Reset dismissal if on music page
-        if (window.location.pathname.includes('music.html')) {
-            this.state.dismissed = false;
-            sessionStorage.removeItem('mp_dismissed');
-        }
+        sessionStorage.removeItem('mp_dismissed');
 
-        // Settings Integration
-        if (window.Settings) {
+       if (window.Settings) {
             window.Settings.onChange((s) => {
                 if (s.miniplayer === false) this.close(true);
                 else this.syncVisibility();
@@ -28,7 +24,6 @@ class MiniPlayer {
                 this.init();
             }
         } else {
-            // Fallback
             this.init();
         }
     }
@@ -38,14 +33,10 @@ class MiniPlayer {
         this.render();
         this.bindEvents();
 
-        // Listen for AudioEngine updates
-        window.addEventListener('phantom-audio-update', (e) => {
+       window.addEventListener('phantom-audio-update', (e) => {
             const data = e.detail;
 
-            // If the track changed, reset the dismissed flag so it shows for the new song
-            if (JSON.stringify(data.currentTrack) !== JSON.stringify(this.state.currentTrack)) {
-                this.state.dismissed = false;
-            }
+            this.refreshDismissal(data.currentTrack);
 
             this.state.isPlaying = data.isPlaying;
             this.state.currentTrack = data.currentTrack;
@@ -60,11 +51,11 @@ class MiniPlayer {
             }
         });
 
-        // Initial check and ready listener
-        const sync = () => {
+         const sync = () => {
             if (window.AudioEngine) {
                 const ae = window.AudioEngine.state;
                 if (ae && ae.currentTrack) {
+                    this.refreshDismissal(ae.currentTrack);
                     this.state.currentTrack = ae.currentTrack;
                     this.state.isPlaying = ae.isPlaying;
                     this.state.radioMode = ae.radioMode;
@@ -72,7 +63,6 @@ class MiniPlayer {
                     this.state.isReady = ae.isReady || false;
                     this.syncVisibility();
                     this.updateUI();
-                    // Sync progress immediately
                     if (ae.currentTime !== undefined && ae.duration !== undefined) {
                         this.updateProgress(ae.currentTime, ae.duration);
                     }
@@ -82,6 +72,26 @@ class MiniPlayer {
 
         window.addEventListener('phantom-audio-ready', sync);
         sync();
+    }
+
+    trackKey(track) {
+        if (!track) return null;
+        const key = [track.trackName || '', track.artistName || '', track.previewUrl || '']
+            .join('\u0000').trim().toLowerCase();
+        if (key.replace(/\u0000/g, '')) return key;
+        return track.videoId || null;
+    }
+
+    refreshDismissal(track) {
+        const key = this.trackKey(track);
+        if (!key || !this.state.dismissedTrackKey) return;
+        if (key !== this.state.dismissedTrackKey) {
+            this.state.dismissedTrackKey = null;
+            this.state.dismissed = false;
+            localStorage.removeItem('mp_dismissed_track');
+        } else {
+            this.state.dismissed = true;
+        }
     }
 
     syncVisibility() {
@@ -99,25 +109,47 @@ class MiniPlayer {
             this.state.isVisible = false;
             if (this.DOM.container) this.DOM.container.style.display = 'none';
         }
+
+        const docked = !!(this.DOM.container && this.DOM.container.classList.contains('docked'));
+        const shown = this.state.isVisible && !isMusicPage;
+        document.getElementById('topbar-container')?.classList.toggle('mp-visible', shown && docked);
+        document.documentElement.classList.toggle('mp-floating-visible', shown && !docked);
+    }
+
+    get prefix() {
+        if (typeof window.PHANTOM_ROOT === 'string') return window.PHANTOM_ROOT;
+        const src = document.querySelector('script[src*="components/miniplayer.js"]')?.getAttribute('src') || '';
+        return src.split('components/miniplayer.js')[0];
     }
 
     async injectStyles() {
         if (document.querySelector('link[href*="miniplayer.css"]')) return;
-
-        let prefix = '';
-        const scripts = document.getElementsByTagName('script');
-        for (let s of scripts) {
-            const src = s.getAttribute('src');
-            if (src && src.includes('components/miniplayer.js')) {
-                prefix = src.split('components/miniplayer.js')[0];
-                break;
-            }
-        }
-
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = prefix + 'styles/miniplayer.css';
+        link.href = this.prefix + 'styles/components/miniplayer.css';
         document.head.appendChild(link);
+    }
+
+    dock() {
+        const el = this.DOM.container;
+        if (!el) return;
+        const slot = document.getElementById('topbar-media');
+        if (slot && el.parentElement !== slot) slot.appendChild(el);
+        else if (!slot && el.parentElement !== document.body) document.body.appendChild(el);
+        const docked = !!slot;
+        el.classList.toggle('docked', docked);
+        el.classList.toggle('box-style', !docked);
+        if (docked) {
+            el.style.top = el.style.left = el.style.bottom = el.style.right = '';
+        } else {
+            const saved = JSON.parse(localStorage.getItem('mp_position') || 'null');
+            if (saved) {
+                el.style.bottom = el.style.right = 'auto';
+                el.style.top = Math.min(saved.top, innerHeight - 80) + 'px';
+                el.style.left = Math.min(saved.left, innerWidth - 300) + 'px';
+            }
+        }
+        this.syncVisibility();
     }
 
     render() {
@@ -125,22 +157,13 @@ class MiniPlayer {
 
         const div = document.createElement('div');
         div.id = 'phantom-miniplayer';
-        div.className = 'miniplayer box-style';
+        div.className = 'miniplayer';
         div.style.display = 'none';
-
-        // Load saved position
-        const savedPos = JSON.parse(localStorage.getItem('mp_position') || 'null');
-        if (savedPos) {
-            div.style.bottom = 'auto';
-            div.style.right = 'auto';
-            div.style.top = savedPos.top + 'px';
-            div.style.left = savedPos.left + 'px';
-        }
 
         div.innerHTML = `
             <div class="mp-drag-handle"></div>
             <div class="mp-box-art">
-                <img src="" class="mp-art" onerror="this.src='https://placehold.co/60'">
+                <img src="" class="mp-art" alt="" title="Open Music" onerror="this.removeAttribute('src')">
             </div>
             <div class="mp-box-content">
                 <button class="mp-close-btn" id="mp-close" title="Close Player"><i class="fa-solid fa-xmark"></i></button>
@@ -163,6 +186,8 @@ class MiniPlayer {
 
         document.body.appendChild(div);
         this.DOM.container = div;
+        this.dock();
+        window.addEventListener('phantom-topbar-ready', () => this.dock());
         this.DOM.handle = div.querySelector('.mp-drag-handle');
         this.DOM.playBtn = div.querySelector('#mp-play');
         this.DOM.radioBtn = div.querySelector('#mp-radio');
@@ -176,11 +201,11 @@ class MiniPlayer {
     }
 
     bindEvents() {
-        // Dragging Logic
         let isDragging = false;
         let startX, startY, startLeft, startTop;
 
         this.DOM.handle.addEventListener('mousedown', (e) => {
+            if (this.DOM.container.classList.contains('docked')) return;
             isDragging = true;
             const rect = this.DOM.container.getBoundingClientRect();
             startX = e.clientX;
@@ -201,7 +226,6 @@ class MiniPlayer {
             let newLeft = startLeft + dx;
             let newTop = startTop + dy;
 
-            // Constrain to screen
             newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - this.DOM.container.offsetWidth));
             newTop = Math.max(0, Math.min(newTop, window.innerHeight - this.DOM.container.offsetHeight));
 
@@ -216,7 +240,6 @@ class MiniPlayer {
             isDragging = false;
             this.DOM.container.style.transition = '';
 
-            // Save position
             const rect = this.DOM.container.getBoundingClientRect();
             localStorage.setItem('mp_position', JSON.stringify({
                 left: rect.left,
@@ -248,7 +271,8 @@ class MiniPlayer {
 
         this.DOM.art.onclick = (e) => {
             e.stopPropagation();
-            window.location.href = '../pages/music.html';
+            window.parent?.showLoading?.();
+            window.location.href = this.prefix + 'pages/music.html';
         };
 
         const closeBtn = document.getElementById('mp-close');
@@ -257,8 +281,7 @@ class MiniPlayer {
             this.close();
         };
 
-        // Progress Seeking
-        const progContainer = this.DOM.progress.parentElement;
+       const progContainer = this.DOM.progress.parentElement;
 
         const handleSeek = (e) => {
             if (!this.state.currentTrack || !window.AudioEngine) return;
@@ -266,7 +289,6 @@ class MiniPlayer {
             const x = e.clientX - rect.left;
             const pct = Math.max(0, Math.min(1, x / rect.width));
 
-            // Visual feedback while seeking
             this.DOM.progress.style.width = (pct * 100) + '%';
 
             const ae = window.AudioEngine.state;
@@ -292,7 +314,15 @@ class MiniPlayer {
     close(force = false) {
         if (!force) {
             this.state.dismissed = true;
-            sessionStorage.setItem('mp_dismissed', 'true');
+            const key = this.trackKey(this.state.currentTrack);
+            if (key) {
+                this.state.dismissedTrackKey = key;
+                localStorage.setItem('mp_dismissed_track', key);
+            }
+            sessionStorage.removeItem('mp_dismissed');
+        }
+        if (window.AudioEngine && window.AudioEngine.state.isPlaying) {
+            window.AudioEngine.pause();
         }
         this.syncVisibility();
     }
@@ -300,7 +330,6 @@ class MiniPlayer {
     updateUI() {
         if (!this.DOM.playBtn) return;
 
-        // Handle loading state
         const isReady = this.state.isReady !== false;
         this.DOM.container.classList.toggle('mp-loading', !isReady);
         this.DOM.container.style.pointerEvents = isReady ? 'all' : 'none';
@@ -308,7 +337,6 @@ class MiniPlayer {
         const playIcon = this.DOM.playBtn.querySelector('i');
         if (playIcon) playIcon.className = `fa-solid ${this.state.isPlaying ? 'fa-pause' : 'fa-play'}`;
 
-        // Gray out play button if not ready or no track
         const canPlay = isReady && this.state.currentTrack;
         this.DOM.playBtn.style.opacity = canPlay ? '1' : '0.3';
         this.DOM.playBtn.style.pointerEvents = canPlay ? 'all' : 'none';
@@ -320,8 +348,9 @@ class MiniPlayer {
         if (this.state.currentTrack) {
             if (this.DOM.title) this.DOM.title.textContent = this.state.currentTrack.trackName;
             if (this.DOM.artist) this.DOM.artist.textContent = this.state.currentTrack.artistName || 'Unknown';
-            const artUrl = this.state.currentTrack.artworkUrl100?.replace('100x100', '300x300') || 'https://placehold.co/60';
-            if (this.DOM.art && this.DOM.art.src !== artUrl) this.DOM.art.src = artUrl;
+            const artUrl = this.state.currentTrack.artworkUrl100?.replace('100x100', '300x300');
+            if (this.DOM.art && artUrl && this.DOM.art.src !== artUrl) this.DOM.art.src = artUrl;
+            if (this.DOM.container) this.DOM.container.title = [this.state.currentTrack.trackName, this.state.currentTrack.artistName].filter(Boolean).join(' - ');
         }
     }
 

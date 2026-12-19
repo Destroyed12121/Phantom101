@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Gaming - Phantom</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta name="referrer" content="origin">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="../styles/base/main.css">
+    <link rel="stylesheet" href="../components/topbar.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
+    <link rel="stylesheet" href="../styles/components/media-shell.css">
+    <link rel="stylesheet" href="../styles/pages/cloudgaming.css">
+    <link rel="stylesheet" href="../styles/base/background.css">
+    <script src="../scripts/core/utils.js" defer></script>
+</head>
+
+<body class="cg-body">
+    <script src="../components/topbar.js"></script>
+    <script src="../scripts/ui/controls.js" defer></script>
+
+    <div class="cg" id="cg">
+        <section class="cg-hero is-loading" id="cg-hero">
+            <div class="cg-hero-bg">
+                <img class="cg-hero-img" alt="" decoding="async" referrerpolicy="no-referrer">
+                <img class="cg-hero-img" alt="" decoding="async" referrerpolicy="no-referrer">
+            </div>
+            <div class="cg-hero-shade"></div>
+            <img class="cg-hero-icon" id="cg-hero-icon" alt="" decoding="async" referrerpolicy="no-referrer" hidden>
+
+            <div class="cg-toolbar">
+                <div class="cg-seg" id="cg-seg">
+                    <button type="button" class="cg-seg-btn is-active" data-tab="games" aria-pressed="true">Games</button>
+                    <button type="button" class="cg-seg-btn" data-tab="apps" aria-pressed="false">Apps</button>
+                </div>
+                <div class="cg-select">
+                    <select id="cg-category" aria-label="Category">
+                        <option value="">Categories</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <div class="cg-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" id="cg-search" placeholder="Search cloud games  ( / )" aria-label="Search cloud games" autocomplete="off" spellcheck="false">
+                </div>
+                <button type="button" class="cg-icon-btn" id="cg-random" title="Surprise me" aria-label="Surprise me"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></button>
+                <button type="button" class="cg-icon-btn" id="open-instructions-modal" title="How to play" aria-label="How to play"><i class="fa-solid fa-question" aria-hidden="true"></i></button>
+            </div>
+
+            <div class="cg-hero-content">
+                <div class="cg-hero-eyebrow">
+                    <span>Cloud Gaming</span>
+                    <button type="button" class="cg-status" id="cg-status" data-state="checking" title="Check again">
+                        <span class="cg-status-dot" aria-hidden="true"></span>
+                        <span id="cg-status-text" role="status">checking cloudmoon</span>
+                    </button>
+                </div>
+                <h1 class="cg-hero-title" id="cg-hero-title">play big games. download nothing.</h1>
+                <div class="cg-hero-meta" id="cg-hero-meta"></div>
+                <p class="cg-hero-line">the game runs on a server far away. your chromebook just plays the video.</p>
+                <div class="cg-hero-actions">
+                    <button type="button" class="cg-btn is-primary" id="cg-hero-play"><i class="fa-solid fa-play" aria-hidden="true"></i> <span id="cg-hero-play-label">Open CloudMoon</span></button>
+                    <button type="button" class="cg-btn is-ghost" id="cg-hero-list" hidden><i class="fa-solid fa-plus" aria-hidden="true"></i> <span>My List</span></button>
+                </div>
+            </div>
+
+            <div class="cg-hero-pager" id="cg-hero-pager"></div>
+        </section>
+
+        <main class="cg-browse" id="cg-browse"></main>
+
+        <section class="cg-gridview" id="cg-gridview" hidden>
+            <div class="cg-gridview-head">
+                <button type="button" class="cg-icon-btn" id="cg-grid-back" title="Back" aria-label="Back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                <h2 id="cg-grid-title" aria-live="polite"></h2>
+            </div>
+            <div class="cg-grid" id="cg-grid"></div>
+        </section>
+    </div>
+
+    <div class="cg-player" id="cg-player" role="dialog" aria-modal="true" aria-labelledby="cg-player-title" hidden>
+        <div class="cg-player-bar">
+            <button type="button" class="cg-btn is-ghost is-small" id="cg-player-exit"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span>Exit</span></button>
+            <div class="cg-player-titles">
+                <h2 id="cg-player-title"></h2>
+                <p>sign in with email + password. google sign-in won't work in here.</p>
+            </div>
+            <button type="button" class="cg-icon-btn" id="cg-player-help" title="How to play" aria-label="How to play"><i class="fa-solid fa-question" aria-hidden="true"></i></button>
+            <button type="button" class="cg-icon-btn" id="cg-player-reload" title="Reload" aria-label="Reload"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+            <a class="cg-icon-btn" id="cg-player-newtab" title="Open in a new tab" aria-label="Open in a new tab" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <button type="button" class="cg-icon-btn" id="cg-player-full" title="Fullscreen" aria-label="Fullscreen"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+        </div>
+        <div class="cg-stage" id="cg-stage">
+            <div class="cg-overlay" id="cg-overlay" data-state="loading">
+                <div class="cg-overlay-spinner" aria-hidden="true"></div>
+                <p class="cg-overlay-title" id="cg-overlay-title" role="status"></p>
+                <p class="cg-overlay-text" id="cg-overlay-text"></p>
+                <div class="cg-overlay-actions">
+                    <button type="button" class="cg-btn is-primary" id="cg-overlay-retry"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Retry</button>
+                    <button type="button" class="cg-btn is-ghost" id="cg-overlay-dismiss">Show it anyway</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cloud-modal" id="cloud-instructions-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-instructions-title" hidden>
+        <div class="cloud-modal-content">
+            <h2 id="cloud-instructions-title"><i class="fa-solid fa-cloud" aria-hidden="true"></i> How to play</h2>
+            <p>cloudmoon needs an account, and you only set it up once.</p>
+            <ol>
+                <li>at home, on your own device, go to <strong>web.cloudmoonapp.com</strong>.</li>
+                <li>sign in with <strong>Google</strong>.</li>
+                <li>click your avatar and <strong>set a password</strong>.</li>
+                <li>back here, choose <strong>sign in with password</strong>: your Google email + that new password.</li>
+            </ol>
+            <p>google sign-in itself won't work inside phantom. free time is limited by cloudmoon, and busy games can put you in a queue.</p>
+            <button type="button" id="close-instructions-modal" class="cg-btn is-primary cloud-modal-btn">got it</button>
+        </div>
+    </div>
+
+    <script src="../scripts/core/notifications.js"></script>
+    <script src="../config.js"></script>
+    <script src="../scripts/core/settings.js"></script>
+    <script src="../scripts/core/background.js"></script>
+    <script src="../scripts/pages/cloud.js"></script>
+    <script src="../components/back-to-top.js"></script>
+    <script src="../components/footer.js"></script>
+</body>
+
+</html>

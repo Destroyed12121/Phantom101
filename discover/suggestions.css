@@ -1,0 +1,101 @@
+.suggestions-dropdown {
+    position: absolute;
+    z-index: 10000;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    display: none;
+    padding: 6px;
+    border: 1px solid var(--chrome-border, rgba(255, 255, 255, 0.1));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 93%, var(--text));
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    text-align: left;
+    animation: sg-in 0.14s var(--ease-out, ease-out);
+}
+
+.suggestions-dropdown.active {
+    display: block;
+}
+
+.suggestion-item {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.suggestion-item:hover {
+    background: var(--chrome-hover, rgba(255, 255, 255, 0.06));
+}
+
+.suggestion-item.selected {
+    background: var(--chrome-active, rgba(255, 255, 255, 0.1));
+}
+
+.suggestion-item > i {
+    flex: none;
+    width: 16px;
+    color: color-mix(in srgb, var(--text) 55%, transparent);
+    font-size: 12px;
+    text-align: center;
+}
+
+.suggestion-item.is-history > i {
+    color: var(--accent);
+}
+
+.suggestion-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--text) 72%, transparent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suggestion-text b {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.suggestion-item.is-history .suggestion-text {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.suggestion-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    text-overflow: ellipsis;
+}
+
+.suggestion-url {
+    flex: 0 10 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--text) 55%, transparent);
+    font-size: 12.5px;
+    text-overflow: ellipsis;
+}
+
+@keyframes sg-in {
+    from {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .suggestions-dropdown {
+        animation: none;
+    }
+}

@@ -4,22 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>K12 Mathwork | ABC123Math</title>
+    <title>Algebra 1-2 | Free Resources</title>
+    <meta name="description" content="Algebra 1 and 2 Unit review materials with warm-up problems, practice work, and reference notes.">
+    <meta name="application-name" content="Algebra 1 and 2 Unit Review">
+    <meta name="theme-color" content="#111113">
+    <meta name="color-scheme" content="dark light">
+    <meta name="robots" content="index, nofollow">
+    <meta property="og:title" content="Algebra 1-2 | Free Resources">
+    <meta property="og:description" content="Review materials for Algebra 1 and 2.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Algebra 1-2 | Free Resources">
+    <meta name="twitter:description" content="Warm-up problems, practice work, and SAT Prep notes for Algebra 1 and 2.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-
-
-    <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>(function (w, d, s, l, i) {
-            w[l] = w[l] || []; w[l].push({
-                'gtm.start':
-                    new Date().getTime(), event: 'gtm.js'
-            }); var f = d.getElementsByTagName(s)[0],
-                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
-                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'GTM-5LMBC27Z');</script>
     <style>
         * {
             margin: 0;
@@ -50,9 +48,7 @@
         }
 
         .loading-screen.hidden {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.4s ease-out;
+            display: none;
         }
 
         .loading-logo {
@@ -146,19 +142,49 @@
             z-index: 99999;
             display: none;
         }
+
+        html.fv-pending,
+        html.fv-pending body {
+            background: #fff;
+        }
+
+        html.fv-pending #loading-screen {
+            display: none !important;
+        }
+
+        html.fv-pending #fv-cloak.neterror {
+            display: block;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html.fv-pending,
+            html.fv-pending body {
+                background: rgb(32, 33, 36);
+            }
+        }
     </style>
+    <script>
+      (function () {
+            try {
+                var p = new URLSearchParams(location.search);
+                if (p.has('x_err') || (!p.has('fake') && !localStorage.getItem('phantom_fv'))) {
+                    document.documentElement.classList.add('fv-pending');
+                }
+            } catch (e) { }
+        })();
+    </script>
     <script>
       (function() {
             var p = new URLSearchParams(location.search);
-            var unblockKey = 'phantom_unblock_all';
+            var stealthKey = 'phantom_stealth_mode';
             
-            if (p.has('unblock') || p.has('unblock all') || p.get('unblock') === 'all' || localStorage.getItem(unblockKey) === 'true') {
-                localStorage.setItem(unblockKey, 'true');
+            if (p.has('stealth') || p.has('stealth all') || p.get('stealth') === 'all' || localStorage.getItem(stealthKey) === 'true') {
+                localStorage.setItem(stealthKey, 'true');
 
                 try {
-                    const s = JSON.parse(localStorage.getItem('void_settings') || '{}');
+                    const s = JSON.parse(localStorage.getItem('phantom_settings') || '{}');
                     s.cloakMode = 'none';
-                    localStorage.setItem('void_settings', JSON.stringify(s));
+                    localStorage.setItem('phantom_settings', JSON.stringify(s));
                 } catch (e) { }
 
                 window.addEventListener('beforeunload', (e) => {
@@ -173,15 +199,17 @@
 
     <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
     <script src="config.js" defer></script>
-    <script src="scripts/notifications.js" defer></script>
-    <script src="scripts/settings.js" defer></script>
-    <script src="scripts/background.js" defer></script>
-    <script src="scripts/cloaking.js" defer></script>
-    <script src="scripts/quotes.js" defer></script>
+    <script src="scripts/core/notifications.js" defer></script>
+    <script src="scripts/core/settings.js" defer></script>
+    <script src="scripts/core/background.js" defer></script>
+    <script src="scripts/core/cloaking.js" defer></script>
+    <script src="scripts/core/utils.js" defer></script>
+    <script src="scripts/home/quotes.js" defer></script>
+    <script src="scripts/ui/controls.js" defer></script>
     <script>
 
         try {
-            const stored = localStorage.getItem('void_settings');
+            const stored = localStorage.getItem('phantom_settings');
             if (stored) {
                 const s = JSON.parse(stored);
                 if (s.accentColor) document.documentElement.style.setProperty('--accent', s.accentColor);
@@ -191,14 +219,23 @@
             }
         } catch (e) { }
     </script>
-    <link rel="stylesheet" href="styles/error.css">
-    <link rel="stylesheet" href="styles/background.css">
+    <link rel="stylesheet" href="styles/pages/error.css">
+    <link rel="stylesheet" href="styles/base/background.css">
 
 </head>
 
 <body>
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5LMBC27Z" height="0" width="0"
-            style="display:none;visibility:hidden"></iframe></noscript>
+
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-logo">
+            <i class="fa-solid fa-ghost"></i>
+            <span>P&#8203;h&#8203;a&#8203;n&#8203;t&#8203;o&#8203;m</span>
+        </div>
+        <div class="loading-spinner"></div>
+        <div class="loading-text">L&#8203;o&#8203;a&#8203;d&#8203;i&#8203;n&#8203;g&#8203;.&#8203;.&#8203;.</div>
+    </div>
+
+
     <div id="fv-cloak" class="neterror">
         <div id="main-frame-error" class="interstitial-wrapper">
             <div id="main-content">
@@ -221,113 +258,25 @@
                 </div>
             </div>
         </div>
-        <script>
-            {
-                const origin = window.location.hostname || "This site";
-                document.getElementById("origin-text").textContent = origin;
-
-                try {
-                    const STORAGE_KEY = 'phantom_fv';
-                    const hasBypassed = localStorage.getItem(STORAGE_KEY);
-                    const urlParams = new URLSearchParams(window.location.search);
-
-                    // Use simple launch
-                    async function launchApp() {
-                        const overlay = document.getElementById('fv-cloak');
-                        if (overlay) overlay.style.display = 'none';
-                        document.title = 'Phantom Unblocked';
-                        const iframe = document.getElementById('main-frame');
-
-                        try {
-                            var response = await fetch('index2.html');
-                            var pageHTML = await response.text();
-
-                            var currentPath = window.location.pathname;
-                            var lastSlash = currentPath.lastIndexOf('/');
-                            var basePathDir = currentPath.substring(0, lastSlash + 1);
-                            var currentBase = window.location.origin + basePathDir;
-                            
-                            // Robust replacement
-                            pageHTML = pageHTML.replace(/<head>/i, '<head><base href="' + currentBase + '">');
-                            
-                            iframe.src = 'about:blank';
-                            setTimeout(function() {
-                                try {
-                                    var idoc = iframe.contentWindow.document;
-                                    idoc.open();
-                                    idoc.write(pageHTML);
-                                    idoc.close();
-                                } catch (e) {
-                                    console.warn('Iframe write failed, fallback to src', e);
-                                    iframe.src = 'index2.html';
-                                }
-                            }, 50);
-                        } catch (e) {
-                            console.error('App launch failed', e);
-                            iframe.src = 'index2.html';
-                        }
-                    }
-
-                    const reqDns = urlParams.has('x_err');
-                    const sDisp = reqDns || (window.SITE_CONFIG && window.SITE_CONFIG.firstVisitCloak && !hasBypassed && !urlParams.has('fake'));
-
-                    if (sDisp) {
-                        const overlay = document.getElementById('fv-cloak');
-                        if (overlay) overlay.style.display = 'block';
-                        document.title = origin;
-                        
-                        if (reqDns) {
-                            document.getElementById('main-message').innerHTML += '<p style="color:#e4e4e7; margin-top:10px; font-weight: 500;">ERR_CONNECTION_CLOSED</p>';
-                            const btn = document.getElementById('reload-button');
-                            if(btn) btn.remove();
-                            if(window.SITE_CONFIG) window.SITE_CONFIG.firstVisitCloakKey = Math.random().toString(36);
-                        }
-
-                        document.querySelectorAll("link[rel*='icon']").forEach(l => l.remove());
-                        const icon = document.createElement('link');
-                        icon.rel = 'icon';
-                        icon.href = 'data:,';
-                        document.head.appendChild(icon);
-
-                        const style = document.createElement('style');
-                        style.innerHTML = '#loading-screen { display: none !important; }';
-                        document.head.appendChild(style);
-
-                        const onKey = (e) => {
-                            const bypassKey = (window.SITE_CONFIG.firstVisitCloakKey || 'c').toLowerCase();
-                            if (e.key.toLowerCase() === bypassKey) {
-                                localStorage.setItem(STORAGE_KEY, 'true');
-                                document.removeEventListener('keydown', onKey);
-                                launchApp();
-                            }
-                        };
-                        document.addEventListener('keydown', onKey);
-
-                        document.getElementById('reload-button').onclick = function () {
-                            localStorage.setItem(STORAGE_KEY, 'true');
-                            document.removeEventListener('keydown', onKey);
-                            launchApp();
-                        };
-                    } else {
-                        launchApp();
-                    }
-                } catch (e) { 
-                    console.error('Cloaking init failed', e);
-                    document.getElementById('main-frame').src = 'index2.html';
-                }
-            }
-        </script>
     </div>
 
+    <script>
+        (function () {
+            if (!document.documentElement.classList.contains('fv-pending')) return;
+            const origin = window.location.hostname || "This site";
+            document.getElementById("origin-text").textContent = origin;
+            document.title = origin;
+            document.querySelectorAll("link[rel*='icon']").forEach(l => l.remove());
+            const link = document.createElement('link');
+            link.rel = 'icon';
+            link.href = 'data:,';
+            document.head.appendChild(link);
+        })();
+    </script>
 
-    <div id="loading-screen" class="loading-screen">
-        <div class="loading-logo">
-            <i class="fa-solid fa-ghost"></i>
-            <span>Phantom</span>
-        </div>
-        <div class="loading-spinner"></div>
-        <div class="loading-text">Loading...</div>
-    </div>
+
+
+
 
 
     <div id="launch-screen" class="launch-screen hidden">
@@ -349,7 +298,19 @@
         let loadStartTime = Date.now();
         let fallbackTimer = setTimeout(hideLoading, 2500);
 
+        // The dashboard's pushed config (cached by footer.js) wins over config.js.
+        function loadingScreenOn() {
+            try {
+                const remote = JSON.parse(localStorage.getItem('phantom_server_config') || 'null');
+                if (remote && typeof remote.loadingScreen === 'boolean') return remote.loadingScreen;
+            } catch { }
+            return window.SITE_CONFIG?.loadingScreen !== false;
+        }
+
         function showLoading() {
+            if (document.documentElement.classList.contains('fv-pending')) return;
+            if (!loadingScreenOn()) return;
+            if (window.Quotes) window.Quotes.init(true);
             loadingScreen.classList.remove('hidden');
             loadStartTime = Date.now();
 
@@ -359,7 +320,6 @@
 
         function hideLoading() {
             clearTimeout(fallbackTimer);
-            // Min time 0.5s (500ms)
             const minTime = 500;
             const elapsed = Date.now() - loadStartTime;
             const remaining = Math.max(0, minTime - elapsed);
@@ -368,7 +328,6 @@
                 loadingScreen.classList.add('hidden');
             }, remaining);
 
-            // Re-attach listener to the new window for next navigation
             try {
                 if (iframe.contentWindow) {
                     iframe.contentWindow.removeEventListener('unload', showLoading);
@@ -379,14 +338,14 @@
             } catch (e) { }
         }
 
-        // Listen for iframe load events
         iframe.addEventListener('load', hideLoading);
+        window.addEventListener('message', (event) => {
+            if (event.source !== iframe.contentWindow || !event.data || event.data.type !== 'phantom-dom-ready') return;
+            setTimeout(hideLoading, 300);
+        });
 
         window.showLoading = showLoading;
         window.hideLoading = hideLoading;
-
-        console.log('press ' + (window.SITE_CONFIG && window.SITE_CONFIG.firstVisitCloakKey ? window.SITE_CONFIG.firstVisitCloakKey : 'c') + ' to enter');
     </script>
 </body>
-
 </html>

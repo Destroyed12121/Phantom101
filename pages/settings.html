@@ -6,485 +6,457 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings - Phantom</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="stylesheet" href="../styles/base/main.css">
     <link rel="stylesheet" href="../components/topbar.css">
-    <link rel="stylesheet" href="../styles/settings.css">
-    <link rel="stylesheet" href="../styles/background.css">
-    <link rel="stylesheet" href="../styles/modals.css">
+    <link rel="stylesheet" href="../styles/pages/settings.css">
+    <link rel="stylesheet" href="../styles/base/background.css">
+    <link rel="stylesheet" href="../styles/components/modals.css">
     <script src="../config.js"></script>
-    <script src="../scripts/notifications.js"></script>
-    <script src="../scripts/cloaking.js"></script>
-    <script src="../scripts/settings.js"></script>
-    <script src="../scripts/player.js"></script>
-    <script src="../scripts/background.js"></script>
-    <script src="../scripts/rotation.js"></script>
-    <script src="../components/topbar.js"></script>
+    <script src="../scripts/core/notifications.js" defer></script>
+    <script src="../scripts/core/cloaking.js" defer></script>
+    <script src="../scripts/core/settings.js" defer></script>
+    <script src="../scripts/core/background.js" defer></script>
+    <script src="../scripts/core/rotation.js" defer></script>
+    <script src="../components/topbar.js" defer></script>
+    <script src="../scripts/ui/controls.js" defer></script>
+    <script src="../scripts/core/utils.js" defer></script>
 </head>
 
 <body>
     <div class="settings-page">
         <div class="settings-container">
-            <div class="settings-header">
-                <h1><i class="fa-solid fa-gear"></i> Settings</h1>
-                <p>Customize your Phantom experience</p>
-            </div>
+            <aside class="settings-sidebar">
+                <h1 class="settings-title">Settings</h1>
 
-            <div class="settings-nav">
-                <button class="settings-tab active" data-tab="appearance">Appearance</button>
-                <button class="settings-tab" data-tab="cloak">Cloaking</button>
-                <button class="settings-tab" data-tab="proxy">Proxy</button>
-                <button class="settings-tab" data-tab="content">Preferences</button>
-                <button class="settings-tab" data-tab="widgets">Widgets</button>
-                <button class="settings-tab" data-tab="data">Miscellaneous</button>
-            </div>
+                <label class="search-field">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" class="settings-search" id="settings-search" placeholder="Search settings" aria-label="Search settings" autocomplete="off">
+                </label>
 
-            <div class="settings-panel" id="panel-cloak">
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-mask"></i> Cloaking Mode</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Cloak Mode</div>
-                            <div class="setting-desc">How should the page be opened?</div>
-                        </div>
-                        <select class="setting-select" id="cloak-mode">
-                            <option value="none">None (Normal)</option>
-                            <option value="about:blank">about:blank (Default)</option>
-                            <option value="blob">Blob URL</option>
-                        </select>
-                    </div>
-                </div>
+                <nav class="settings-nav" aria-label="Settings sections">
+                    <button class="settings-tab active" data-tab="appearance">Appearance</button>
+                    <button class="settings-tab" data-tab="cloak">Cloaking</button>
+                    <button class="settings-tab" data-tab="discover">Browsing</button>
+                    <button class="settings-tab" data-tab="content">Preferences</button>
+                    <button class="settings-tab" data-tab="widgets">Widgets</button>
+                    <button class="settings-tab" data-tab="data">Account &amp; data</button>
+                </nav>
+            </aside>
 
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Tab Cloaks</h2>
-                    <p style="color: var(--text-muted); font-size: 0.8125rem;">Choose a preset or add your own:</p>
-                    <div class="cloaks-grid" id="cloaks-grid"></div>
+            <main class="settings-main">
+                <p class="settings-search-empty" id="settings-search-empty" hidden>No settings match your search.</p>
 
-                    <div class="add-cloak-form" id="add-cloak-form"
-                        style="margin-top: 16px; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;">
-                        <h3
-                            style="font-size: 0.8125rem; font-weight: 600; margin-bottom: 12px; color: var(--text-muted);">
-                            Add Custom Cloak</h3>
-                        <div style="display: flex; flex-direction: column; gap: 10px;">
-                            <input type="text" class="setting-input" id="new-cloak-name"
-                                placeholder="Name (e.g., Google)" style="width: 100%;">
-                            <input type="text" class="setting-input" id="new-cloak-title"
-                                placeholder="Title (e.g., Google - My Drive)" style="width: 100%;">
-                            <input type="text" class="setting-input" id="new-cloak-icon"
-                                placeholder="Icon URL (optional)" style="width: 100%;">
-                            <div style="display: flex; gap: 8px;">
-                                <button class="btn btn-secondary" id="cancel-cloak">Cancel</button>
-                                <button class="btn btn-primary" id="save-cloak">Save</button>
+                <div class="settings-panel active" id="panel-appearance">
+                    <h2 class="panel-title">Appearance</h2>
+
+                    <section class="settings-section">
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Visual effects <span class="perf-auto-notice" id="perf-auto-notice" hidden>· Auto</span></div>
+                                    <div class="setting-desc" id="perf-description">Full blur, motion and glow</div>
+                                </div>
+                                <div class="segmented" role="radiogroup" aria-label="Visual effects">
+                                    <button class="perf-option" type="button" role="radio" data-level="0">Lite</button>
+                                    <button class="perf-option" type="button" role="radio" data-level="1">Balanced</button>
+                                    <button class="perf-option" type="button" role="radio" data-level="2">Full</button>
+                                </div>
+                                <input type="range" class="visually-hidden" id="perf-slider-input" min="0" max="2" step="1" value="2" aria-hidden="true" tabindex="-1">
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    <div class="setting-row"
-                        style="margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px;">
-                        <div class="setting-info">
-                            <div class="setting-label">Rotating Cloaks</div>
-                            <div class="setting-desc">Automatically rotate tab title/icon</div>
+                    <section class="settings-section">
+                        <h3 class="section-title">Theme</h3>
+                        <div class="section-card section-card-padded">
+                            <div class="themes-grid" id="themes-grid"></div>
                         </div>
-                        <div class="toggle" id="rotate-toggle"></div>
-                    </div>
+                    </section>
 
-                    <div class="setting-row" id="rotate-interval-row" style="display:none;">
-                        <div class="setting-info">
-                            <div class="setting-label">Rotation Interval (s)</div>
-                            <div class="setting-desc">0.1s - 30s</div>
-                        </div>
-                        <input type="number" class="setting-input" id="rotate-interval" value="5" min="0.1" max="30"
-                            step="0.1" style="width: 80px;">
-                    </div>
-
-                    <!-- Leave Confirmation removed as requested -->
-
-
-
-
-                </div>
-
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Panic Key</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Keyboard Shortcut</div>
-                            <div class="setting-desc">Press to quickly exit</div>
-                        </div>
-                        <button class="key-capture" id="panic-key">Ctrl + Shift + Esc</button>
-                    </div>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Redirect URL</div>
-                        </div>
-                        <input type="text" class="setting-input" id="panic-url"
-                            placeholder="https://classroom.google.com">
-                    </div>
-                </div>
-            </div>
-
-            <div class="settings-panel" id="panel-proxy">
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-magnifying-glass"></i> Search Engine</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Default Search Engine</div>
-                            <div class="setting-desc">The engine used for searches in the browser</div>
-                        </div>
-                        <select class="setting-select" id="search-engine-select">
-                            <option value="https://search.brave.com/search?q=">Brave</option>
-                            <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
-                            <option value="https://www.bing.com/search?q=">Bing</option>
-                            <option value="https://search.yahoo.com/search?p=">Yahoo!</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Proxy Transport</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Transport Method</div>
-                            <div class="setting-desc">Epoxy is faster; Libcurl is more compatible</div>
-                        </div>
-                        <select class="setting-select" id="proxy-transport-select">
-                            <option value="epoxy">Epoxy (Default)</option>
-                            <option value="libcurl">Libcurl</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-server"></i> Proxy Server</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Select Server</div>
-                            <div class="setting-desc">Lower latency = faster loading</div>
-                        </div>
-                    </div>
-                    <div id="wisp-server-list" class="cloaks-grid"
-                        style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-bottom: 24px;">
-                        <!-- Injected by JS -->
-                    </div>
-
-                    <div class="add-cloak-form show">
-                        <h3
-                            style="font-size: 0.8125rem; font-weight: 600; margin-bottom: 12px; color: var(--text-muted);">
-                            Add Custom Wisp</h3>
-                        <div style="display: flex; gap: 8px;">
-                            <input type="text" class="setting-input" id="custom-wisp-url" placeholder="wss://..."
-                                style="flex: 1;">
-                            <button class="btn btn-primary" id="add-custom-wisp">Add</button>
-                        </div>
-                    </div>
-
-                    <div class="setting-row" style="margin-top: 16px;">
-                        <div class="setting-info">
-                            <div class="setting-label">Auto-switch Servers</div>
-                            <div class="setting-desc">Automatically switch to the fastest available server</div>
-                        </div>
-                        <div class="toggle" id="wisp-autoswitch-toggle"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="settings-panel active" id="panel-appearance">
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-rotate"></i> Automatic Rotation</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Rotate Theme</div>
-                            <div class="setting-desc">Automatically rotate theme every 2 days</div>
-                        </div>
-                        <div class="toggle" id="theme-rotation-toggle"></div>
-                    </div>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Rotate Background</div>
-                            <div class="setting-desc">Automatically rotate background every 2 days</div>
-                        </div>
-                        <div class="toggle" id="background-rotation-toggle"></div>
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-image"></i> Backgrounds</h2>
-                    <p style="color: var(--text-muted); font-size: 0.8125rem; margin-bottom: 12px;">Choose a
-                        high-quality image or video background:</p>
-                    <div class="presets-grid" id="backgrounds-grid">
-                        <!-- Backgrounds injected by JS -->
-                    </div>
-
-                    <div class="custom-bg-form"
-                        style="margin-top: 16px; padding: 20px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm);">
-                        <h3
-                            style="font-size: 0.875rem; font-weight: 600; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-link" style="color: var(--accent);"></i> Custom Background
-                        </h3>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                            <input type="text" class="setting-input" id="custom-bg-url"
-                                placeholder="Paste image, video, or YouTube URL..." style="flex: 1; min-width: 250px;">
-                            <button class="btn btn-primary" id="apply-custom-bg" style="min-width: 100px;">
-                                <i class="fa-solid fa-check"></i> Apply
-                            </button>
-                        </div>
-                        <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
-                            <input type="text" class="setting-input" id="custom-bg-position"
-                                placeholder="Image position (e.g., top left, center, bottom right)"
-                                style="flex: 1; min-width: 250px;">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-swatchbook"></i> Theme Presets</h2>
-                    <div class="presets-grid" id="themes-grid">
-                        <!-- Themes injected by JS -->
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-palette"></i> Custom Theme</h2>
-                    <div class="color-grid">
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Background</div>
+                    <section class="settings-section">
+                        <h3 class="section-title">Background</h3>
+                        <div class="section-card">
+                            <div class="section-block">
+                                <div class="presets-grid" id="backgrounds-grid"></div>
                             </div>
-                            <input type="color" id="bg-color" value="#0a0a0a"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Accent Color</div>
+                            <div class="setting-row" id="bg-dim-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="bg-dim-slider">Brightness</label>
+                                    <div class="setting-desc">Lower it if text is hard to read</div>
+                                </div>
+                                <div class="range-control">
+                                    <input type="range" class="setting-range" id="bg-dim-slider" min="10" max="100" step="1" value="62">
+                                    <span class="range-value" id="bg-dim-value">62%</span>
+                                </div>
                             </div>
-                            <input type="color" id="accent-color" value="#ffffff"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Surface Color</div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="bg-blur-slider">Blur</label>
+                                    <div class="setting-desc">Soften the background behind the page</div>
+                                </div>
+                                <div class="range-control">
+                                    <input type="range" class="setting-range" id="bg-blur-slider" min="0" max="20" step="1" value="0">
+                                    <span class="range-value" id="bg-blur-value">0px</span>
+                                </div>
                             </div>
-                            <input type="color" id="surface-color" value="#0f0f0f"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Secondary Color</div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Reset adjustments</div>
+                                    <div class="setting-desc">Go back to each background's own brightness</div>
+                                </div>
+                                <button class="btn btn-secondary" id="bg-adjust-reset">Reset</button>
                             </div>
-                            <input type="color" id="secondary-color" value="#2e2e33"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Text Color</div>
-                            </div>
-                            <input type="color" id="text-color" value="#e4e4e7"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Secondary Text</div>
-                            </div>
-                            <input type="color" id="text-secondary-color" value="#71717a"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Dim Text</div>
-                            </div>
-                            <input type="color" id="text-dim-color" value="#52525b"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Surface Hover</div>
-                            </div>
-                            <input type="color" id="surface-hover-color" value="#1a1a1a"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Surface Active</div>
-                            </div>
-                            <input type="color" id="surface-active-color" value="#252525"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Border</div>
-                            </div>
-                            <input type="color" id="border-color" value="#1f1f1f"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-info">
-                                <div class="setting-label">Border Light</div>
-                            </div>
-                            <input type="color" id="border-light-color" value="#2a2a2a"
-                                style="width:40px;height:40px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
-                        </div>
-                        <div class="setting-row" id="save-theme-btn" style="cursor: pointer;">
-                            <div class="setting-info">
-                                <div class="setting-label">Save Theme</div>
-                            </div>
-                            <div
-                                style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface-hover);border-radius:8px;border:1px solid var(--border);">
-                                <i class="fa-solid fa-plus"></i>
+                            <div class="setting-row setting-row-stacked">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="custom-bg-url">Custom background</label>
+                                    <div class="setting-desc">Image, video, or YouTube link</div>
+                                </div>
+                                <div class="field-row">
+                                    <input type="text" class="setting-input" id="custom-bg-url" placeholder="https://">
+                                    <input type="text" class="setting-input field-narrow" id="custom-bg-position" placeholder="Position (center)" aria-label="Image position">
+                                    <button class="btn btn-primary" id="apply-custom-bg">Apply</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
+                    </section>
 
-            <div class="settings-panel" id="panel-content">
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-film"></i> Movies</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Default Provider</div>
-                            <div class="setting-desc">The default video source for movies and TV shows</div>
+                    <section class="settings-section">
+                        <h3 class="section-title">Custom colors</h3>
+                        <div class="section-card">
+                            <div class="color-grid">
+                                <label class="color-row"><span class="color-name">Background</span><span class="color-hex"></span><input type="color" id="bg-color" value="#0a0a0a"></label>
+                                <label class="color-row"><span class="color-name">Accent</span><span class="color-hex"></span><input type="color" id="accent-color" value="#ffffff"></label>
+                                <label class="color-row"><span class="color-name">Surface</span><span class="color-hex"></span><input type="color" id="surface-color" value="#0f0f0f"></label>
+                                <label class="color-row"><span class="color-name">Secondary</span><span class="color-hex"></span><input type="color" id="secondary-color" value="#2e2e33"></label>
+                                <label class="color-row"><span class="color-name">Surface hover</span><span class="color-hex"></span><input type="color" id="surface-hover-color" value="#1a1a1a"></label>
+                                <label class="color-row"><span class="color-name">Surface active</span><span class="color-hex"></span><input type="color" id="surface-active-color" value="#252525"></label>
+                                <label class="color-row"><span class="color-name">Text</span><span class="color-hex"></span><input type="color" id="text-color" value="#e4e4e7"></label>
+                                <label class="color-row"><span class="color-name">Secondary text</span><span class="color-hex"></span><input type="color" id="text-secondary-color" value="#71717a"></label>
+                                <label class="color-row"><span class="color-name">Dim text</span><span class="color-hex"></span><input type="color" id="text-dim-color" value="#52525b"></label>
+                                <label class="color-row"><span class="color-name">Border</span><span class="color-hex"></span><input type="color" id="border-color" value="#1f1f1f"></label>
+                                <label class="color-row"><span class="color-name">Border light</span><span class="color-hex"></span><input type="color" id="border-light-color" value="#2a2a2a"></label>
+                            </div>
+                            <div class="section-footer">
+                                <span class="setting-desc">Saved themes appear in the theme picker above.</span>
+                                <button class="btn btn-secondary" id="save-theme-btn">Save as theme</button>
+                            </div>
                         </div>
-                        <select class="setting-select" id="default-provider-select">
-                        </select>
-                    </div>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Auto-Switch Providers</div>
-                            <div class="setting-desc">Automatically switch if a movie source fails to load</div>
-                        </div>
-                        <div class="toggle" id="autoswitch-toggle"></div>
-                    </div>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Ambiance on by Default</div>
-                            <div class="setting-desc">Enable immersive ambient background in the player by default</div>
-                        </div>
-                        <div class="toggle" id="ambiance-setting-toggle"></div>
-                    </div>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Maximum Rating</div>
-                            <div class="setting-desc">Filter movies by rating</div>
-                        </div>
-                        <select class="setting-select" id="max-rating">
-                            <option value="G">G</option>
-                            <option value="PG">PG</option>
-                            <option value="PG-13">PG-13</option>
-                            <option value="R">R</option>
-                        </select>
-                    </div>
-                </div>
+                    </section>
 
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Activity History</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Activity & Progress tracking</div>
-                            <div class="setting-desc">Keep track of your recently played games and continue movies where
-                                you left off.</div>
+                    <section class="settings-section">
+                        <h3 class="section-title">Rotation</h3>
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Rotate theme</div>
+                                    <div class="setting-desc">Switch to a different theme every 2 days</div>
+                                </div>
+                                <div class="toggle" id="theme-rotation-toggle"></div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Rotate background</div>
+                                    <div class="setting-desc">Switch to a different background every 2 days</div>
+                                </div>
+                                <div class="toggle" id="background-rotation-toggle"></div>
+                            </div>
                         </div>
-                        <div class="toggle active" id="history-toggle"></div>
-                    </div>
+                    </section>
                 </div>
 
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-robot"></i> AI Chat Settings</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Context Window</div>
-                            <div class="setting-desc">Number of previous messages for the AI to remember (5 - 50)</div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 12px;">
-                            <input type="range" id="ai-context-slider" min="5" max="50" step="1" value="10"
-                                style="flex: 1; accent-color: var(--accent);">
-                            <span id="ai-context-value"
-                                style="font-family: monospace; min-width: 24px; text-align: right;">10</span>
-                        </div>
-                    </div>
-                    <div class="setting-row" style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px;">
-                        <div class="setting-info">
-                            <div class="setting-label">Auto-Switch Search Model</div>
-                            <div class="setting-desc">Automatically switch to a search-capable model (like gemini-search) for questions about current events</div>
-                        </div>
-                        <div class="toggle active" id="ai-search-toggle"></div>
-                    </div>
-                </div>
-            </div>
+                <div class="settings-panel" id="panel-cloak">
+                    <h2 class="panel-title">Cloaking</h2>
 
-            <div class="settings-panel" id="panel-widgets">
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-comments"></i> Live Chat</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Live Chat</div>
-                            <div class="setting-desc">Show community chat widget on all pages</div>
+                    <section class="settings-section">
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="cloak-mode">Open in</label>
+                                    <div class="setting-desc" id="cloak-mode-desc">Choose how Phantom opens in your browser</div>
+                                </div>
+                                <select class="setting-select" id="cloak-mode" aria-describedby="cloak-mode-desc">
+                                    <option value="none">Normal tab</option>
+                                    <option value="about:blank">about:blank</option>
+                                    <option value="blob">Blob URL</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="toggle active" id="discord-toggle"></div>
-                    </div>
-                </div>
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-music"></i> Music</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Music Miniplayer</div>
-                            <div class="setting-desc">Show music miniplayer on all pages</div>
-                        </div>
-                        <div class="toggle active" id="miniplayer-toggle"></div>
-                    </div>
-                </div>
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Updates</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Show Changelog on Update</div>
-                            <div class="setting-desc">Automatically show changelog when Phantom is updated</div>
-                        </div>
-                        <div class="toggle active" id="changelog-toggle"></div>
-                    </div>
-                </div>
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-newspaper"></i> News</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">News Ticker</div>
-                            <div class="setting-desc">Show the live news feed on the home page</div>
-                        </div>
-                        <div class="toggle active" id="news-toggle"></div>
-                    </div>
-                </div>
-            </div>
+                    </section>
 
-            <div class="settings-panel" id="panel-data">
-                <div class="settings-section">
-                    <h2 class="section-title"><i class="fa-solid fa-database"></i> Storage</h2>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Offline Mode</div>
-                            <div class="setting-desc">Cache site for offline use (better performance)</div>
+                    <section class="settings-section">
+                        <h3 class="section-title">Tab disguise</h3>
+                        <div class="section-card">
+                            <div class="section-block">
+                                <div class="cloaks-grid" id="cloaks-grid"></div>
+                                <div class="add-cloak-form" id="add-cloak-form">
+                                    <input type="text" class="setting-input" id="new-cloak-name" aria-label="Name" placeholder="Name">
+                                    <input type="text" class="setting-input" id="new-cloak-title" aria-label="Tab title" placeholder="Tab title">
+                                    <input type="text" class="setting-input" id="new-cloak-icon" aria-label="Icon URL" placeholder="Icon URL (optional)">
+                                    <div class="form-actions">
+                                        <button class="btn btn-secondary" id="cancel-cloak">Cancel</button>
+                                        <button class="btn btn-primary" id="save-cloak">Save</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Rotate disguises</div>
+                                    <div class="setting-desc">Cycle through tab titles and icons</div>
+                                </div>
+                                <div class="toggle" id="rotate-toggle"></div>
+                            </div>
+                            <div class="setting-row" id="rotate-interval-row" style="display:none;">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="rotate-interval">Interval</label>
+                                    <div class="setting-desc">Seconds between changes, 0.1 to 30</div>
+                                </div>
+                                <input type="number" class="setting-input field-number" id="rotate-interval" value="5" min="0.1" max="30" step="0.1">
+                            </div>
                         </div>
-                        <div class="toggle" id="offline-mode-toggle"></div>
-                    </div>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Clear Cache</div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h3 class="section-title">Panic key</h3>
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Shortcut</div>
+                                    <div class="setting-desc">Click, then press a new combination</div>
+                                </div>
+                                <button class="key-capture" id="panic-key">Ctrl + Shift + Esc</button>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="panic-url">Redirect to</label>
+                                </div>
+                                <input type="text" class="setting-input" id="panic-url" placeholder="https://classroom.google.com">
+                            </div>
                         </div>
-                        <button class="btn btn-danger" id="clear-cache"><i class="fa-solid fa-trash"></i>
-                            Clear</button>
-                    </div>
-                    <div class="setting-row">
-                        <div class="setting-info">
-                            <div class="setting-label">Reset All Settings</div>
-                        </div>
-                        <button class="btn btn-danger" id="reset-settings"><i class="fa-solid fa-rotate-left"></i>
-                            Reset</button>
-                    </div>
+                    </section>
                 </div>
-            </div>
+
+                <div class="settings-panel" id="panel-discover">
+                    <h2 class="panel-title">Browsing</h2>
+
+                    <section class="settings-section">
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="search-engine-select">Search engine</label>
+                                </div>
+                                <select class="setting-select" id="search-engine-select">
+                                    <option value="https://search.brave.com/search?q=">Brave</option>
+                                    <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+                                    <option value="https://www.bing.com/search?q=">Bing</option>
+                                    <option value="https://search.yahoo.com/search?p=">Yahoo!</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="relay-transport-select">Transport</label>
+                                    <div class="setting-desc">Epoxy is faster. Libcurl works on more sites.</div>
+                                </div>
+                                <select class="setting-select" id="relay-transport-select">
+                                    <option value="epoxy">Epoxy</option>
+                                    <option value="libcurl">Libcurl</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h3 class="section-title">Relay server</h3>
+                        <div class="section-card">
+                            <div class="wisp-list" id="wisp-server-list"></div>
+                            <div class="setting-row setting-row-stacked">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="custom-wisp-url">Add a server</label>
+                                </div>
+                                <div class="field-row">
+                                    <input type="text" class="setting-input" id="custom-wisp-url" placeholder="wss://">
+                                    <button class="btn btn-secondary" id="add-custom-wisp">Add</button>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Auto-switch</div>
+                                    <div class="setting-desc">Move to the fastest server that's online</div>
+                                </div>
+                                <div class="toggle" id="wisp-autoswitch-toggle"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="settings-panel" id="panel-content">
+                    <h2 class="panel-title">Preferences</h2>
+
+                    <section class="settings-section">
+                        <h3 class="section-title">Movies &amp; TV</h3>
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="default-provider-select">Default source</label>
+                                </div>
+                                <select class="setting-select" id="default-provider-select"></select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Auto-switch sources</div>
+                                    <div class="setting-desc">Try the next source if one fails to load</div>
+                                </div>
+                                <div class="toggle" id="autoswitch-toggle"></div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Ambiance</div>
+                                    <div class="setting-desc">Match the glow around the player to the video</div>
+                                </div>
+                                <div class="toggle" id="ambiance-setting-toggle"></div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="max-rating">Maximum rating</label>
+                                </div>
+                                <select class="setting-select" id="max-rating">
+                                    <option value="G">G</option>
+                                    <option value="PG">PG</option>
+                                    <option value="PG-13">PG-13</option>
+                                    <option value="R">R</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Remember progress</div>
+                                    <div class="setting-desc">Save recent games and resume videos where you left off</div>
+                                </div>
+                                <div class="toggle active" id="history-toggle"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h3 class="section-title">AI chat</h3>
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label" for="ai-context-slider">Chat context</label>
+                                    <div class="setting-desc">Number of previous messages included with each reply</div>
+                                </div>
+                                <div class="range-control">
+                                    <input type="range" class="setting-range" id="ai-context-slider" min="5" max="50" step="1" value="10">
+                                    <span class="range-value" id="ai-context-value">10</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Web search</div>
+                                    <div class="setting-desc">Use a search model for questions about current events</div>
+                                </div>
+                                <div class="toggle active" id="ai-search-toggle"></div>
+                            </div>
+                            <div class="setting-row setting-row-stacked">
+                                <div class="setting-info setting-info-inline">
+                                    <label class="setting-label" for="ai-prompt-input">System prompt</label>
+                                    <button class="text-btn" id="reset-ai-prompt">Reset</button>
+                                </div>
+                                <textarea id="ai-prompt-input" class="setting-input setting-textarea" placeholder="You are Phantom AI..."></textarea>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="settings-panel" id="panel-widgets">
+                    <h2 class="panel-title">Widgets</h2>
+
+                    <section class="settings-section">
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Live chat</div>
+                                    <div class="setting-desc">Community chat on every page</div>
+                                </div>
+                                <div class="toggle active" id="discord-toggle"></div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Music miniplayer</div>
+                                    <div class="setting-desc">Playback controls on every page</div>
+                                </div>
+                                <div class="toggle active" id="miniplayer-toggle"></div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Music relay fallback</div>
+                                    <div class="setting-desc">Play through the relay when direct playback fails</div>
+                                </div>
+                                <div class="toggle" id="music-relay-fallback-toggle"></div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">News headlines</div>
+                                    <div class="setting-desc">Show the latest headlines on the home page</div>
+                                </div>
+                                <div class="toggle active" id="news-toggle"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="settings-panel" id="panel-data">
+                    <h2 class="panel-title">Account &amp; data</h2>
+
+                    <section class="settings-section">
+                        <h3 class="section-title">Identity</h3>
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">User ID <strong class="identity-value" id="identity-user-id">Syncing...</strong></div>
+                                    <div class="identity-status" id="identity-status">Connecting this browser to your chat identity.</div>
+                                </div>
+                                <button class="btn btn-secondary" id="reset-user-id">Get a new ID</button>
+                            </div>
+                        </div>
+                        <p class="section-note">Phantom uses this ID for chat and moderation in this browser. Direct messages won’t transfer to a new ID.</p>
+                    </section>
+
+                    <section class="settings-section">
+                        <h3 class="section-title">Data</h3>
+                        <div class="section-card">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Offline mode</div>
+                                    <div class="setting-desc">Cache the site so it loads faster and works offline</div>
+                                </div>
+                                <div class="toggle" id="offline-mode-toggle"></div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Clear cache</div>
+                                    <div class="setting-desc">Clears cached files, saved settings and session data, then reloads</div>
+                                </div>
+                                <button class="btn btn-danger" id="clear-cache">Clear cache</button>
+                            </div>
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <div class="setting-label">Reset settings</div>
+                                    <div class="setting-desc">Puts every setting back to its default</div>
+                                </div>
+                                <button class="btn btn-danger" id="reset-settings">Reset</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
         </div>
     </div>
-    </div>
-    <script src="../components/footer.js"></script>
-    <script src="../scripts/settingspage.js"></script>
+    <script src="../components/footer.js" defer></script>
+    <script src="../scripts/pages/settingspage.js" defer></script>
 </body>
 
 </html>

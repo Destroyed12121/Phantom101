@@ -1,136 +1,222 @@
-/* Topbar Styles */
-
-body {
-    margin: 0;
-    padding: 0;
-    background-color: var(--bg);
-    font-family: 'Inter', sans-serif;
-}
-
+/* Z-stack: modal 1000 < topbar/miniplayer 1100 < palette 2000 < notify 2100 < cloak max. */
 #topbar-container {
     position: fixed;
-    top: 11px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: var(--surface);
-    border-radius: 9999px;
-    padding: 8px 14px;
+    inset: 0 0 auto;
+    z-index: var(--z-topbar, 1100);
+    height: var(--topbar-h, 56px);
+    padding: 0 clamp(12px, 2.4vw, 32px);
     display: flex;
     align-items: center;
-    gap: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    z-index: 10000;
-    border: 1px solid var(--border);
-    height: 48px;
-    box-sizing: border-box;
+    gap: 12px;
+    background: var(--chrome-bg);
+    backdrop-filter: var(--chrome-filter);
+    -webkit-backdrop-filter: var(--chrome-filter);
+    border-bottom: 1px solid var(--chrome-border);
+    font-family: var(--font-sans);
 }
 
-#topbar-container::before {
-    content: '';
-    position: absolute;
-    top: -7px;
-    bottom: -7px;
-    left: -7px;
-    right: -7px;
-    z-index: -1;
-    border-radius: 9999px;
+#topbar-container [hidden] {
+    display: none !important;
+}
+
+#topbar-container svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
 }
 
 .logo-section {
     display: flex;
     align-items: center;
-    padding-right: 10px;
-    border-right: 1px solid var(--border);
-    height: 32px;
+    gap: 8px;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 10px;
+    color: var(--text);
     text-decoration: none;
-    color: inherit;
+    flex: none;
 }
 
-.logo-placeholder {
-    width: 28px;
-    height: 28px;
-    background-color: var(--surface-hover);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-muted);
+#topbar-container .logo-section svg {
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
 }
 
-.logo-placeholder i,
-.logo-placeholder svg {
-    width: 16px;
-    height: 16px;
+.logo-word {
+    font: 700 21px/1 'Space Grotesk', var(--font-sans);
+    letter-spacing: -0.055em;
 }
 
 .nav-buttons {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: safe center;
+    gap: 2px;
+    padding: 10px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-.nav-separator {
-    width: 1px;
-    height: 20px;
-    background-color: var(--border);
-    margin: 0 6px;
+.nav-buttons::-webkit-scrollbar {
+    display: none;
 }
 
 .nav-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    text-decoration: none;
+    position: relative;
+    flex: none;
     display: flex;
     align-items: center;
-    padding: 6px 10px;
-    border-radius: 99px;
-    height: 32px;
-    box-sizing: border-box;
-    transition: color 0.15s, background-color 0.15s;
-    position: relative;
+    gap: 8px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration-fast), background-color var(--duration-fast);
 }
 
-.nav-badge-beta {
+.nav-btn:hover,
+.nav-btn:focus-visible {
+    color: var(--text);
+    background: var(--chrome-hover);
+}
+
+.nav-btn[aria-current="page"] {
+    color: var(--text);
+    background: var(--chrome-active);
+}
+
+.nav-btn[aria-current="page"] svg {
+    color: var(--accent);
+}
+
+.nav-badge {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: -3px;
+    left: 20px;
+    transform: translateX(-50%);
     font-size: 8px;
     font-weight: 700;
-    color: var(--text);
-    background: var(--secondary);
+    line-height: 1;
     padding: 2px 4px;
     border-radius: 4px;
-    line-height: 1;
-    transform: translate(20%, -20%);
+    color: var(--text);
+    background: var(--secondary);
+    white-space: nowrap;
     pointer-events: none;
 }
 
-.nav-btn:hover {
-    color: var(--text);
-    background-color: var(--surface-hover);
+.topbar-end {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
-.nav-btn i,
-.nav-btn svg {
-    width: 18px;
-    height: 18px;
-    min-width: 18px;
-}
-
-.nav-btn span {
-    max-width: 0;
-    opacity: 0;
-    margin-left: 0;
-    overflow: hidden;
-    white-space: nowrap;
+.topbar-online {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 8px;
+    color: var(--text-muted);
+    font-size: 12px;
     font-weight: 500;
-    font-size: 13px;
-    transition: max-width 0.23s ease, opacity 0.17s ease, margin-left 0.23s ease;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
 }
 
-#topbar-container:hover .nav-btn span {
-    max-width: 70px;
-    opacity: 1;
-    margin-left: 8px;
+.topbar-online-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 18%, transparent);
+}
+
+.topbar-media {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.topbar-media:empty {
+    display: none;
+}
+
+@media (min-width: 901px) {
+    #topbar-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .nav-buttons {
+        min-width: auto;
+        overflow: visible;
+    }
+
+    .topbar-end {
+        min-width: 0;
+        justify-content: flex-end;
+    }
+
+    .topbar-media {
+        flex: 1;
+    }
+}
+
+@media (max-width: 900px) {
+    .topbar-media {
+        max-width: 160px;
+    }
+}
+
+@media (max-width: 1180px) {
+    .nav-buttons .nav-btn span {
+        display: none;
+    }
+
+    .nav-btn {
+        padding: 0 10px;
+    }
+}
+
+.topbar-end .nav-btn span {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .logo-word,
+    .topbar-online-label {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --topbar-h: 54px;
+    }
+
+    #topbar-container {
+        gap: 4px;
+        padding: 0 6px;
+    }
+
+    .nav-buttons {
+        justify-content: space-between;
+    }
+
+    .nav-btn {
+        padding: 0 8px;
+    }
+
+    .topbar-online {
+        padding: 0 4px;
+    }
 }

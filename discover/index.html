@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap">
+    <script src="https://cdn.jsdelivr.net/gh/Destroyed12121/sjassets@02f96a39d00e02521dbde4a9a8fff8e536eab28b/JS/sj.all.js" integrity="sha256-we0d+Pi6gsItNVjLAQyIsLuNMh0G7PYHw2YCnt8lJEw=" crossorigin="anonymous" defer></script>
+    <script type="module">
+        import * as BareMux from "https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.9/dist/index.mjs";
+        window.BareMux = BareMux;
+    </script>
+    <script src="../config.js"></script>
+    <script src="../scripts/core/settings.js"></script>
+    <link rel="stylesheet" href="../styles/base/main.css">
+    <link rel="stylesheet" href="../styles/base/background.css">
+    <link rel="stylesheet" href="suggestions.css?v=6">
+    <link rel="stylesheet" href="style.css?v=9">
+
+    <script src="../scripts/core/utils.js"></script>
+    <script src="../scripts/core/background.js"></script>
+    <script src="../scripts/core/notifications.js"></script>
+    <script src="./suggestions.js?v=6"></script>
+    <script src="./script.js?v=8" defer></script>
+    <script src="../scripts/ui/controls.js" defer></script>
+</head>
+
+<body>
+    <div class="bx" id="app">
+        <header class="bx-bar">
+            <div class="bx-start">
+                <a class="bx-home" id="home-btn" href="../index2.html" title="Back to Phantom" aria-label="Back to Phantom home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+                    <span class="bx-word">phantom.</span>
+                </a>
+                <span class="bx-sep" aria-hidden="true"></span>
+                <button class="bx-btn" id="back-btn" type="button" aria-label="Back" title="Back (Alt+Left)"><i class="fa-solid fa-arrow-left"></i></button>
+                <button class="bx-btn" id="fwd-btn" type="button" aria-label="Forward" title="Forward (Alt+Right)"><i class="fa-solid fa-arrow-right"></i></button>
+                <button class="bx-btn" id="reload-btn" type="button" aria-label="Reload tab" title="Reload tab (Ctrl+R)"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+
+            <form class="bx-omni" id="omni" role="search" autocomplete="off">
+                <i class="bx-omni-icon fa-solid fa-magnifying-glass" id="omni-icon" aria-hidden="true"></i>
+                <div class="bx-omni-field">
+                    <input id="address-bar" type="text" spellcheck="false" autocapitalize="off" placeholder="Search or type a URL" aria-label="Search or type a URL">
+                    <div class="bx-omni-display" id="omni-display" aria-hidden="true"></div>
+                </div>
+                <button class="bx-tabchip" id="tab-count" type="button" aria-label="Tabs" aria-haspopup="true" aria-expanded="false" aria-controls="tab-sheet"><span class="bx-tabchip-count" id="tab-count-num">1</span><i class="fa-solid fa-chevron-down bx-tabchip-caret" aria-hidden="true"></i></button>
+                <div id="address-suggestions" class="suggestions-dropdown"></div>
+            </form>
+
+            <div class="bx-end">
+                <button class="bx-btn" id="new-tab-btn" type="button" aria-label="New tab" title="New tab (Alt+T)"><i class="fa-solid fa-plus"></i></button>
+                <button class="bx-btn bx-net" id="wisp-settings-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="wisp-settings-modal" title="Network">
+                    <span class="bx-dot" id="net-dot" data-state="checking"></span>
+                </button>
+                <button class="bx-btn" id="menu-btn" type="button" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="bx-menu"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+            </div>
+
+            <div class="bx-progress" id="loading-bar-container" aria-hidden="true"><span id="loading-bar"></span></div>
+        </header>
+
+        <main class="bx-view" id="iframe-container">
+            <div class="bx-stage is-boot" id="boot" role="status">
+                <div class="bx-stage-card">
+                    <div class="bx-stage-mark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+                    </div>
+                    <h1 class="bx-stage-title" id="boot-title">Starting the browser</h1>
+                    <p class="bx-stage-sub" id="boot-status">Loading the proxy engine…</p>
+                    <div class="bx-stage-bar is-indeterminate"><span></span></div>
+                    <div class="bx-stage-actions" id="boot-actions" hidden>
+                        <button class="bx-pill is-primary" id="boot-retry" type="button"><i class="fa-solid fa-rotate-right"></i>Try again</button>
+                        <a class="bx-pill" href="../index2.html"><i class="fa-solid fa-house"></i>Back to Phantom</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bx-stage" id="loading" hidden>
+                <div class="bx-stage-card">
+                    <div class="bx-stage-mark" id="loading-mark"><i class="fa-solid fa-globe"></i></div>
+                    <h2 class="bx-stage-title" id="loading-title">Loading</h2>
+                    <p class="bx-stage-sub" id="loading-url"></p>
+                    <div class="bx-stage-actions">
+                        <button class="bx-pill" id="skip-btn" type="button">Show page now</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="bx-pop" id="bx-menu" role="menu" aria-label="Browser menu" hidden>
+            <button class="bx-item" role="menuitem" type="button" data-act="new-tab"><i class="fa-solid fa-plus"></i>New tab<kbd>Alt+T</kbd></button>
+            <button class="bx-item" role="menuitem" type="button" data-act="close-tab"><i class="fa-solid fa-xmark"></i>Close tab<kbd>Alt+W</kbd></button>
+            <button class="bx-item" role="menuitem" type="button" data-act="reload"><i class="fa-solid fa-rotate-right"></i>Reload tab<kbd>Ctrl+R</kbd></button>
+            <button class="bx-item" role="menuitem" type="button" data-act="fullscreen"><i class="fa-solid fa-expand"></i>Full screen</button>
+            <button class="bx-item" role="menuitem" type="button" data-act="devtools"><i class="fa-solid fa-code"></i>Developer tools</button>
+            <div class="bx-rule" role="separator"></div>
+            <button class="bx-item" role="menuitemcheckbox" type="button" data-act="history" id="history-toggle" aria-checked="true"><i class="fa-solid fa-clock-rotate-left"></i>Save history<span class="bx-switch" aria-hidden="true"></span></button>
+            <button class="bx-item" role="menuitem" type="button" data-act="clear-history" id="clear-history-btn"><i class="fa-solid fa-trash-can"></i>Clear history</button>
+        </div>
+
+        <div class="bx-pop" id="tab-sheet" role="dialog" aria-label="Tabs" hidden>
+            <div id="tab-sheet-list"></div>
+            <div class="bx-rule" role="separator"></div>
+            <button class="bx-item" type="button" id="tab-sheet-new"><i class="fa-solid fa-plus"></i>New tab</button>
+        </div>
+
+        <aside class="bx-pop bx-net-panel" id="wisp-settings-modal" role="dialog" aria-labelledby="net-title" hidden>
+            <header class="bx-np-head">
+                <span class="bx-dot" id="np-dot" data-state="checking"></span>
+                <div>
+                    <h2 id="net-title">Network</h2>
+                    <p id="settings-active-server">Checking route…</p>
+                </div>
+                <button class="bx-btn" id="np-retest" type="button" aria-label="Test routes again" title="Test routes again"><i class="fa-solid fa-rotate"></i></button>
+            </header>
+
+            <section class="bx-np-section">
+                <h3 id="route-heading">Route</h3>
+                <div class="bx-routes" id="server-list" role="radiogroup" aria-labelledby="route-heading"></div>
+                <form class="bx-np-add" id="np-add">
+                    <input type="text" id="custom-wisp-input" placeholder="wss://your-server/wisp/" aria-label="Custom route URL" spellcheck="false">
+                    <button class="bx-pill" id="save-custom-wisp" type="submit">Add</button>
+                </form>
+            </section>
+
+            <button class="bx-item bx-np-switch" id="autoswitch-toggle" type="button" role="switch" aria-checked="true">
+                <span class="bx-item-text">Auto-route<small>Switches only when another route is clearly faster.</small></span>
+                <span class="bx-switch" aria-hidden="true"></span>
+            </button>
+
+            <section class="bx-np-section">
+                <h3 id="transport-heading">Transport <span class="bx-faint">· changing it reloads your tabs</span></h3>
+                <div class="bx-seg" id="transport-seg" role="radiogroup" aria-labelledby="transport-heading">
+                    <button type="button" role="radio" data-transport="epoxy" aria-checked="true">Epoxy</button>
+                    <button type="button" role="radio" data-transport="libcurl" aria-checked="false">Libcurl</button>
+                </div>
+            </section>
+
+            <p class="bx-np-foot" id="settings-footer-text"></p>
+        </aside>
+    </div>
+</body>
+
+</html>

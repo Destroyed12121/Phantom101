@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Tab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+  <link rel="stylesheet" href="../styles/base/main.css">
+  <link rel="stylesheet" href="../styles/base/background.css">
+  <link rel="stylesheet" href="../styles/pages/home.css">
+  <link rel="stylesheet" href="suggestions.css?v=4">
+  <link rel="stylesheet" href="nt.css?v=6">
+  <script src="../config.js"></script>
+  <script src="../scripts/core/settings.js" defer></script>
+  <script src="../scripts/core/background.js" defer></script>
+  <script src="../scripts/home/quotes.js" defer></script>
+  <script src="../scripts/home/news.js" defer></script>
+  <script src="suggestions.js?v=4" defer></script>
+  <script src="nt.js?v=4" defer></script>
+</head>
+
+<body class="home nt">
+  <div class="home-page">
+    <main class="home-main">
+      <section class="home-hero">
+        <div class="welcome">
+          <p class="today"><i id="time-icon" aria-hidden="true"></i><span id="today"></span><time id="clock"></time></p>
+          <h1 class="salutation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
+            <span id="greeting"></span>
+          </h1>
+        </div>
+
+        <div class="omnibox">
+          <form class="omnibox-bar" id="searchForm" role="search" autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <div class="query">
+              <input type="text" id="search-input" placeholder="Search the web or type a URL" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Search the web or type a URL">
+            </div>
+            <label class="nt-engine" title="Search engine">
+              <span class="nt-sr">Search engine</span>
+              <select id="engine">
+                <option value="https://www.bing.com/search?q=">Bing</option>
+                <option value="https://www.google.com/search?q=">Google</option>
+                <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+                <option value="https://search.brave.com/search?q=">Brave</option>
+                <option value="https://search.yahoo.com/search?p=">Yahoo</option>
+              </select>
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </label>
+          </form>
+          <div id="suggestions" class="suggestions-dropdown"></div>
+        </div>
+      </section>
+
+      <div class="nt-below">
+        <section class="nt-section" aria-labelledby="shortcuts-title">
+          <h2 class="nt-sr" id="shortcuts-title">Shortcuts</h2>
+          <div class="nt-tiles" id="shortcuts"></div>
+          <form class="nt-add" id="add-form" hidden>
+            <input id="add-name" type="text" placeholder="Name" aria-label="Shortcut name" maxlength="24" required>
+            <input id="add-url" type="text" placeholder="example.com" aria-label="Shortcut address" spellcheck="false" autocapitalize="off" required>
+            <div class="nt-add-actions">
+              <button class="nt-pill" type="button" id="add-cancel">Cancel</button>
+              <button class="nt-pill is-primary" type="submit">Add</button>
+            </div>
+          </form>
+          <button class="nt-link" type="button" id="restore-defaults" hidden>Restore removed shortcuts</button>
+        </section>
+
+        <section class="nt-section" id="recent" aria-labelledby="recent-title" hidden>
+          <header class="nt-section-head">
+            <h2 id="recent-title">Jump back in</h2>
+            <button class="nt-link" type="button" id="clear-recent">Clear</button>
+          </header>
+          <ol class="nt-recent-list" id="recent-list"></ol>
+        </section>
+      </div>    </main>
+
+    <div class="news-area">
+      <aside class="news-line" id="news-line" tabindex="0" aria-label="News" hidden>
+        <div class="news-tag">
+          <i class="fa-regular fa-newspaper" aria-hidden="true"></i><span id="news-section-title">News</span>
+        </div>
+        <div id="news-inline"></div>
+      </aside>
+    </div>
+  </div>
+</body>
+
+</html>

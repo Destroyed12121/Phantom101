@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Phantom</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="../../styles/base/main.css">
+    <link rel="stylesheet" href="../../styles/base/background.css">
+    <link rel="stylesheet" href="../../components/topbar.css">
+    <link rel="stylesheet" href="../../styles/pages/about.css">
+    <script src="../../config.js"></script>
+    <script src="../../scripts/core/utils.js" defer></script>
+    <script src="../../scripts/core/settings.js" defer></script>
+    <script src="../../components/topbar.js" defer></script>
+    <script src="../../scripts/core/background.js" defer></script>
+    <script src="../../scripts/core/notifications.js" defer></script>
+    <script src="../../scripts/home/quotes.js" defer></script>
+    <script src="../../components/footer.js" defer></script>
+</head>
+
+<body>
+    <main class="ab">
+        <header class="ab-head">
+            <h1 class="ph-title"><a href="../../index2.html">about</a></h1>
+            <p class="ab-lede">games, movies, music, ai and a web proxy in one tab. free and ad-free.</p>
+            <div class="ab-pills">
+                <button type="button" class="ab-pill" id="version-btn" title="see what changed">
+                    <i class="fa-solid fa-code-branch" aria-hidden="true"></i><span id="version-text">v2</span>
+                </button>
+                <span class="ab-pill ab-online"><span class="ab-dot" aria-hidden="true"></span><span id="page-online-count">--</span> online</span>
+                <a class="ab-pill" href="https://github.com/Destroyed12121/Phantom101" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-github" aria-hidden="true"></i>source
+                </a>
+                <a class="ab-pill" id="discord-link" href="#" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-discord" aria-hidden="true"></i>discord
+                </a>
+            </div>
+        </header>
+
+        <section class="ab-section" aria-labelledby="made-by">
+            <h2 id="made-by">made by</h2>
+            <div class="ab-card ab-owner">
+                <div class="ab-avatar" aria-hidden="true">D</div>
+                <div>
+                    <div class="ab-owner-name">Destroyed12121</div>
+                    <div class="ab-muted">guy who made this</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ab-section" aria-labelledby="credits">
+            <h2 id="credits">credits</h2>
+            <div class="ab-credits">
+                <div class="ab-card ab-group">
+                    <h3><i class="fa-solid fa-gamepad" aria-hidden="true"></i>games</h3>
+                    <ul>
+                        <li><span>gn-math</span><span>games and covers</span></li>
+                        <li><span>Ultimate Game Stash</span><span>games</span></li>
+                        <li><span>PeteZah Games</span><span>games</span></li>
+                        <li><span>gmshelf</span><span>games library</span></li>
+                        <li><span>wnasmile / LAMAR</span><span>game files</span></li>
+                        <li><span>bubbls / youtube-playables</span><span>game files</span></li>
+                        <li><span>jsDelivr</span><span>hosting and play stats</span></li>
+                    </ul>
+                </div>
+                <div class="ab-card ab-group">
+                    <h3><i class="fa-solid fa-film" aria-hidden="true"></i>movies and tv</h3>
+                    <ul>
+                        <li><span>TMDB</span><span>movie and tv data</span></li>
+                        <li><span>vidsrc</span><span>players</span></li>
+                    </ul>
+                </div>
+                <div class="ab-card ab-group">
+                    <h3><i class="fa-solid fa-music" aria-hidden="true"></i>music</h3>
+                    <ul>
+                        <li><span>technonyte00</span><span>music</span></li>
+                        <li><span>iTunes Search API</span><span>search</span></li>
+                        <li><span>Deezer</span><span>search</span></li>
+                        <li><span>LRCLib</span><span>lyrics</span></li>
+                    </ul>
+                </div>
+                <div class="ab-card ab-group">
+                    <h3><i class="fa-solid fa-play" aria-hidden="true"></i>watch and cloud</h3>
+                    <ul>
+                        <li><span>YouTube</span><span>videos</span></li>
+                        <li><span>Twitch</span><span>streams</span></li>
+                        <li><span>Piped</span><span>backup search</span></li>
+                        <li><span>CloudMoon</span><span>cloud gaming</span></li>
+                    </ul>
+                </div>
+                <div class="ab-card ab-group">
+                    <h3><i class="fa-solid fa-robot" aria-hidden="true"></i>ai</h3>
+                    <ul>
+                        <li><span>Groq</span><span>gpt-oss-120b</span></li>
+                        <li><span>Pollinations.ai</span><span>models and images</span></li>
+                    </ul>
+                </div>
+                <div class="ab-card ab-group">
+                    <h3><i class="fa-solid fa-globe" aria-hidden="true"></i>proxy</h3>
+                    <ul>
+                        <li><span>Titanium Network</span><span>scramjet</span></li>
+                        <li><span>Mercury Workshop</span><span>epoxy transport</span></li>
+                        <li><span>freesrv</span><span>phantom wisp</span></li>
+                        <li><span>glseries.net</span><span>wisp</span></li>
+                    </ul>
+                </div>
+                <div class="ab-card ab-group ab-wide">
+                    <h3><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>built with</h3>
+                    <ul class="ab-tags">
+                        <li>Cloudflare Workers</li>
+                        <li>Font Awesome</li>
+                        <li>Inter</li>
+                        <li>marked</li>
+                        <li>highlight.js</li>
+                        <li>KaTeX</li>
+                        <li>Fuse.js</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="ab-section" aria-labelledby="more">
+            <h2 id="more">more</h2>
+            <details class="ab-card ab-fold">
+                <summary>todo list</summary>
+                <ul class="ab-todo" id="roadmap-list"></ul>
+            </details>
+            <details class="ab-card ab-fold" id="announce-fold">
+                <summary>latest announcement</summary>
+                <div class="ab-announce" id="announce-content"></div>
+            </details>
+            <details class="ab-card ab-fold" id="links-fold">
+                <summary>phantom links</summary>
+                <div class="ab-frame" id="links-frame"></div>
+            </details>
+        </section>
+
+        <section class="ab-section" aria-labelledby="license">
+            <h2 id="license">license</h2>
+            <div class="ab-card ab-text">
+                <p>phantom is licensed under the PolyForm Noncommercial License 1.0.0. use and modify it for anything that isn't commercial. forks must credit "Modified from Phantom".</p>
+                <p class="ab-muted">this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const cfg = window.SITE_CONFIG || {};
+            const $ = (id) => document.getElementById(id);
+            const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+            if (cfg.version) $('version-text').textContent = `v${cfg.version}`;
+            $('version-btn').onclick = () => window.Footer?.openChangelog?.();
+            const discord = cfg.discord?.inviteUrl;
+            if (discord) $('discord-link').href = discord;
+            else $('discord-link').hidden = true;
+
+            const todos = (cfg.todos || []).map(t => ({ done: t.startsWith('***'), text: t.replace(/\*+/g, '').trim() })).filter(t => t.text);
+            $('roadmap-list').innerHTML = todos.length
+                ? [...todos.filter(t => !t.done), ...todos.filter(t => t.done)].map(t =>
+                    `<li class="${t.done ? 'is-done' : ''}"><i class="fa-solid ${t.done ? 'fa-check' : 'fa-circle'}" aria-hidden="true"></i><span>${esc(t.text)}</span></li>`).join('')
+                : '<li>nothing here yet.</li>';
+
+            // The live announcement comes from the sync response, which footer.js keeps; config.js is only a fallback.
+            const renderAnnouncement = () => {
+                let msg = window.Footer?.currentAnnouncement || '';
+                try { msg = msg || localStorage.getItem('phantom_announce_pending') || ''; } catch {}
+                msg = msg || cfg.announcement?.message || '';
+                $('announce-content').innerHTML = msg
+                    ? esc(msg)
+                        .replace(/(https?:\/\/[^\s<]+)/gi, (url) => {
+                            const isImg = /\?picture/i.test(url) || /\.(jpe?g|png|gif|webp|svg|avif)(\?|$)/i.test(url) || url.includes('imgur.com');
+                            return isImg
+                                ? `<img src="${url.replace(/\?picture/i, '')}" alt="" loading="lazy">`
+                                : `<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+                        })
+                        .replace(/\*\*\*(.*?)\*\*\*/g, '<del>$1</del>')
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    : 'no announcement right now.';
+            };
+            renderAnnouncement();
+            $('announce-fold').addEventListener('toggle', (e) => { if (e.target.open) renderAnnouncement(); });
+
+            // The dashboard embed is heavy, so it only loads the first time the section opens.
+            $('links-fold').addEventListener('toggle', (e) => {
+                const box = $('links-frame');
+                if (!e.target.open || box.firstChild) return;
+                const frame = document.createElement('iframe');
+                frame.src = 'https://lookerstudio.google.com/embed/reporting/52e55881-a048-4d1a-b15d-032ccec97394/page/5fBoF';
+                frame.title = 'phantom links';
+                frame.loading = 'lazy';
+                frame.setAttribute('sandbox', 'allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+                box.appendChild(frame);
+            });
+        })();
+    </script>
+</body>
+
+</html>

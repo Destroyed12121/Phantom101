@@ -7,103 +7,88 @@
     <title>Games - Phantom</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta name="referrer" content="origin">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://data.jsdelivr.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Font Awesome stays on cdnjs: no local vendor copy exists. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <link rel="stylesheet" href="../styles/base/main.css">
+    <link rel="stylesheet" href="../styles/base/background.css">
+    <link rel="stylesheet" href="../styles/base/layout.css">
     <link rel="stylesheet" href="../components/topbar.css">
-    <link rel="stylesheet" href="../styles/background.css">
-    <link rel="stylesheet" href="../styles/layout.css">
-    <link rel="stylesheet" href="../styles/search.css">
-    <link rel="stylesheet" href="../styles/games.css">
+    <link rel="stylesheet" href="../styles/components/media-shell.css">
+    <link rel="stylesheet" href="../styles/pages/games.css">
 </head>
 
 <body>
-    <script src="../components/topbar.js"></script>
+    <!-- controls.js loads after settings.js to avoid an init race. -->
 
-    <div class="games-page">
-        <header class="page-header">
-            <h1 class="page-title">Games Library</h1>
-            <p class="page-subtitle" id="quote-display">Loading...</p>
+    <div class="gm" id="gm">
+        <header class="gm-header">
+            <h1 class="ph-title"><a href="../index2.html">games</a></h1>
+            <div class="gm-toolbar">
+                <div class="gm-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" id="search-input" placeholder="search games" aria-label="Search games" autocomplete="off" spellcheck="false">
+                    <kbd aria-hidden="true">/</kbd>
+                </div>
+                <div class="gm-select">
+                    <select id="lib-select" aria-label="Game library">
+                        <option value="multi" selected>every library</option>
+                        <option value="gnmath">Gnmath</option>
+                        <option value="ugs">UGS</option>
+                        <option value="petezah">PeteZah</option>
+                        <option value="gmshelf">Gmshelf</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <div class="gm-select">
+                    <select id="sort-select" aria-label="Sort games">
+                        <option value="trendingMonth">trending</option>
+                        <option value="trendingYear">popularity</option>
+                        <option value="trendingWeek">trending (week)</option>
+                        <option value="newest">newest</option>
+                        <option value="az">a to z</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <button type="button" class="gm-icon-btn" id="liked-toggle" title="favorites only" aria-label="Show favorites only" aria-pressed="false"><i class="fa-solid fa-heart" aria-hidden="true"></i></button>
+                <button type="button" class="gm-icon-btn" id="random-btn" title="surprise me" aria-label="Play a random game"><i class="fa-solid fa-shuffle" aria-hidden="true"></i></button>
+            </div>
         </header>
 
-        <div class="controls">
-            <div class="search-box">
-                <i class="fa-solid fa-search"></i>
-                <input type="text" id="search-input" placeholder="Search games...">
+        <section class="gm-recent" id="gm-recent" hidden>
+            <h2>jump back in</h2>
+            <div class="gm-strip" id="recent-grid"></div>
+        </section>
+
+        <main>
+            <div class="gm-filters">
+                <div class="gm-chips" id="gm-chips"></div>
+                <span class="gm-count" id="game-count" role="status"></span>
             </div>
-
-            <div class="select-wrapper">
-                <select id="lib-select">
-                    <option value="multi" selected>All Games</option>
-                    <option value="gnmath">Gnmath</option>
-                    <option value="ugs">UGS</option>
-                    <option value="petezah">PeteZah</option>
-                </select>
-            </div>
-
-            <div class="select-wrapper">
-                <select id="sort-select">
-                    <option value="trendingMonth">Trending</option>
-                    <option value="trendingYear">Popularity</option>
-                    <option value="trendingWeek">Trending (Week)</option>
-                    <option value="newest">Newest</option>
-                </select>
-            </div>
-
-            <button id="random-btn" class="control-btn" title="Random Game">
-                <i class="fa-solid fa-dice"></i>
-            </button>
-
-            <button id="liked-toggle" class="control-btn" title="Show Favorites Only">
-                <i class="fa-solid fa-heart"></i>
-            </button>
-        </div>
-
-        <button id="back-to-top" class="back-to-top-btn" title="Back to Top">
-            <i class="fa-solid fa-arrow-up"></i>
-        </button>
-
-        <div id="recent-section" style="margin-bottom: 2rem; display: none;">
-            <div class="section-header">
-                <i class="fa-solid fa-clock-rotate-left"></i> Recent Games
-            </div>
-            <div class="game-grid" id="recent-grid"></div>
-        </div>
-
-
-
-        <div class="section-header">
-            <i class="fa-solid fa-gamepad"></i> <span id="game-count">Games</span>
-        </div>
-        <div class="game-grid" id="games-grid">
-            <!-- Loading Skeletons -->
-            <div class="game-card">
-                <div style="aspect-ratio:4/3;background:var(--surface);"></div>
-            </div>
-            <div class="game-card">
-                <div style="aspect-ratio:4/3;background:var(--surface);"></div>
-            </div>
-            <div class="game-card">
-                <div style="aspect-ratio:4/3;background:var(--surface);"></div>
-            </div>
-            <div class="game-card">
-                <div style="aspect-ratio:4/3;background:var(--surface);"></div>
-            </div>
-        </div>
+            <div class="gm-grid" id="games-grid"></div>
+        </main>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
     <script src="../config.js"></script>
-    <script src="../scripts/settings.js"></script>
-    <script src="../scripts/background.js"></script>
-    <script src="../scripts/quotes.js"></script>
-    <script src="../scripts/notifications.js"></script>
-    <script src="../components/footer.js"></script>
-    <script src="../scripts/gloader.js"></script>
-    <script src="../scripts/games.js"></script>
-    <script>
-
-
-    </script>
+    <script src="../scripts/core/utils.js" defer></script>
+    <script src="../scripts/core/settings.js" defer></script>
+    <script src="../components/topbar.js" defer></script>
+    <script src="../scripts/core/background.js" defer></script>
+    <script src="../scripts/home/quotes.js" defer></script>
+    <script src="../scripts/core/notifications.js" defer></script>
+    <script src="../components/back-to-top.js" defer></script>
+    <script src="../components/footer.js" defer></script>
+    <script src="../scripts/media/gloader.js" defer></script>
+    <script src="../scripts/media/game-stats.js" defer></script>
+    <script src="../scripts/media/games.js" defer></script>
+    <script src="../scripts/ui/controls.js" defer></script>
 </body>
 
 </html>

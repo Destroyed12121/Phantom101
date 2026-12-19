@@ -1,61 +1,125 @@
+(() => {
+    try {
+        const src = document.currentScript && document.currentScript.getAttribute('src');
+        if (src && src.includes('config.js')) window.PHANTOM_ROOT = src.split('config.js')[0];
+    } catch { }
+})();
+
+window.PhantomSW = {
+    enabled() {
+        try { return (JSON.parse(localStorage.getItem('phantom_settings') || '{}') || {}).offlineMode !== false; } catch { return true; }
+    },
+    register() {
+        if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || !this.enabled()) return;
+        const url = new URL((window.PHANTOM_ROOT || '') + 'sw.js', location.href);
+        navigator.serviceWorker.register(url.pathname).catch(e => console.warn('SW registration failed:', e));
+    }
+};
+window.addEventListener('load', () => {
+    const run = () => window.PhantomSW.register();
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 5000 });
+    else setTimeout(run, 2000);
+}, { once: true });
+
 window.SITE_CONFIG = {
-    name: "Phantom",
-    fullName: "Phantom Unblocked",
-    version: "1.1.9+",
+    name: "nxtup_PHANTOM",
+    fullName: "nxtup_!PHANTOM",
+    brandName: "phantom.",
+    version: "2",
 
-    changelog: [
-        "fixxed gnmath games",
-        "replaced widgetbot",
-        "small changes",
-
-
+    pages: [
+        { key: 'music', name: 'Music', icon: 'music', faIcon: 'fa-solid fa-music', link: 'pages/music.html', topbar: true },
+        { key: 'movies', name: 'Movies', icon: 'film', faIcon: 'fa-solid fa-film', link: 'pages/movies.html', topbar: true },
+        { key: 'games', name: 'Games', icon: 'gamepad-2', faIcon: 'fa-solid fa-gamepad', link: 'pages/games.html', topbar: true },
+        { key: 'watch', name: 'Watch', icon: 'play', faIcon: 'fa-solid fa-play', link: 'pages/watch.html', topbar: true, badge: 'LEBRON!' },
+        { key: 'cloud', name: 'Cloud', icon: 'cloud', faIcon: 'fa-solid fa-cloud', link: 'pages/cloud.html', topbar: true },
+        { key: 'search', name: 'Search', icon: 'search', faIcon: 'fa-solid fa-magnifying-glass', link: 'discover/index.html', topbar: true },
+        { key: 'chat', name: 'AI Chat', icon: 'bot', faIcon: 'fa-solid fa-robot', link: 'pages/chat.html', topbar: true },
+        { key: 'code', name: 'Code Editor', icon: 'code', faIcon: 'fa-solid fa-code', link: 'pages/tools/code.html' },
+        { key: 'dashboard', name: 'Dashboard', icon: 'layout-dashboard', faIcon: 'fa-solid fa-gauge', link: 'pages/dashboard.html' },
+        { key: 'legal', name: 'Legal', icon: 'scale', faIcon: 'fa-solid fa-scale-balanced', link: 'pages/info/legal.html' },
+        { key: 'settings', name: 'Settings', icon: 'settings', faIcon: 'fa-solid fa-gear', link: 'pages/settings.html', topbar: true }
     ],
 
-    quotes: [
-        "lebron lebron lebronn james",
-        "FULL PIECE",
-        "200!",
-        "press esc + refresh + power button for hacks",
-        "press ctrl+x to hide your screen",
-        "change the tab title and favicon in settings",
-        "303 headshot",
-        "bros prolly a 60 ovr",
-        "take the L lil bro",
-        "anything but work"
+    disabledPages: [],
+
+    changelog: [
+        "**Phantom v2** is a full rebuild. Each page is new, faster and easier to use",
+        "**New homepage**: one search for everything, plus recent picks, live player counts and the daily news ticker",
+        "**New topbar** with the music miniplayer built in, and Ctrl+Y for the command menu",
+        "**Movies, Watch and Games** got a fresh and improved look",
+        "**Player**: a fresh look, downloads and playtime tracking",
+        "**Music** keeps playing between pages, and playlists work again",
+        "**Cloud gaming**: rebuilt, and clicking a game opens that exact game",
+        "**AI Chat**: new layout, readable replies, web search by default",
+        "**Community chat**: rooms, DMs, mentions and notifications",
+        "**Settings** redesigned, plus new backgrounds, and everything follows your theme",
+        "**2-3x faster** on Chromebooks",
+        "**About** page redone with updated credits",
+        "**Removed** the Domain Finder",
+    ],
+
+    quotes: {
+        homepage: [
+            "welcome back.",
+            "what are we getting into today?",
+            "pick up where you left off, or start something new.",
+            "teacher's not looking.",
+        ],
+        games: [
+            "the usual?",
+        ],
+        player: [
+            "sit back.",
+            "don't get caught.",
+            "ctrl+x for hacks",
+            "snacks ready?",
+        ],
+        browse: [
+            "search like nobody's watching.",
+            "go anywhere.",
+        ],
+        error: [
+            "something slipped.",
+            "try hitting your chromebook, then try again.",
+        ],
+        fallback: [
+            "phantom.",
+            "try ctrl+y.",
+            "FULL PIECE",
+        ]
+    },
+
+    greetingQuotes: [
+        "back again?",
+        "don't get caught.",
+        "phantom mode***😈***",
+        "look who it is.",
+        "the usual?",
     ],
 
     todos: [
         "singlefile",
-        "***make domainfinder say if its blocked or not***",
-        "***fix embed.html***",
-        "***fix music and yt searching*** (maybe)",
-        "redo browser maybe with tabs on the side or browser controls on the bottom",
-        "phantomv2🥀never coming🥀🥀unless i break another wrist and quit football🥀(50/50)"
+        "phantomv2🥀"
     ],
-    defaultWisp: "wss://lunarrr.eminescusm.ro/w/",
+    cloudmoonUrl: "https://cloudmoon.leelive2021.workers.dev/",
+    defaultWisp: "wss://1312.freesrv.com/wisp/",
     wispServers: [
-        { name: "Anura's Wisp", url: "wss://anura.mercurywork.shop/" },
-        { name: "Glseries's Wisp", url: "wss://glseries.net/wisp/" },
-        { name: "Incognito's Wisp", url: "wss://incog.works/wisp/" },
-        { name: "Lunar's Wisp", url: "wss://lunarrr.eminescusm.ro/w/" },
+        { name: "Phantom Wisp", url: "wss://1312.freesrv.com/wisp/" },
     ],
 
     discord: {
-        inviteUrl: "https://discord.gg/tHWx9NXp5p",
-        widgetServer: "1447673724017971324",
-        widgetChannel: "1447673726228496617",
+        inviteUrl: "https://discord.gg/TdWa6Amp3j",
+        widget: true
     },
 
-    firstVisitCloak: false,
+
+    firstVisitCloak: true,
     firstVisitCloakKey: "c",
-
-    domainLock: {
-        enabled: false,
-        password: ""
-    },
+    loadingScreen: true,
 
     defaults: {
-        cloakMode: "about:blank",
+        cloakMode: "none",
         selectedCloakPreset: "NewTab",
         cloakRotation: false,
         cloakInterval: 5000,
@@ -64,15 +128,13 @@ window.SITE_CONFIG = {
         panicUrl: "https://classroom.google.com",
         maxMovieRating: "R",
         gameLibrary: "multi",
-        discordWidget: true,
         miniplayer: true,
 
-        showChangelogOnUpdate: true,
         themeRotation: true,
         lastThemeRotation: 0,
         backgroundRotation: true,
         lastBackgroundRotation: 0,
-        lastSeenFeatured: 'none',
+        morningBackgroundOverlayBoost: 0.1,
         background: { type: 'color', value: '#0a0a0a' },
         customBackground: { id: 'none', type: 'none' },
         accentColor: '#ffffff',
@@ -84,37 +146,154 @@ window.SITE_CONFIG = {
         wispAutoswitch: true,
         historyEnabled: true,
         autoSwitchProviders: true,
+        backgroundRelay: true,
+        musicRelayFallbackAvailable: true,
         autoLaunch: true,
     },
-
+    // use **text** for bold and end pictures with ?picture for pictures
     announcement: {
         message: "",
     },
 
     themePresets: {
-        dark: { name: 'Dark (Default)', bg: { type: 'color', value: '#0a0a0a' }, surface: '#0f0f0f', surfaceHover: '#1a1a1a', surfaceActive: '#252525', secondary: '#2e2e33', border: '#2a2a2a', borderLight: '#2a2a2a', text: '#e4e4e7', textSec: '#71717a', textDim: '#52525b', accent: '#ffffff' },
-        midnight: { name: 'Midnight', bg: { type: 'color', value: '#000000' }, surface: '#050505', surfaceHover: '#111111', surfaceActive: '#1a1a1a', secondary: '#111111', border: '#1a1a1a', borderLight: '#111111', text: '#ededed', textSec: '#a3a3a3', textDim: '#737373', accent: '#d4d4d4' },
-        abyss: { name: 'Abyss', bg: { type: 'color', value: '#020617' }, surface: '#0f172a', surfaceHover: '#1e293b', surfaceActive: '#334155', secondary: '#1e293b', border: '#1e293b', borderLight: '#1e293b', text: '#f1f5f9', textSec: '#94a3b8', textDim: '#64748b', accent: '#38bdf8' },
-        phantom: { name: 'Phantom', bg: { type: 'color', value: '#0f0a14' }, surface: '#1a0f24', surfaceHover: '#2e1a40', surfaceActive: '#4c2a5c', secondary: '#2e1a40', border: '#2e1a40', borderLight: '#2e1a40', text: '#f3e8ff', textSec: '#d8b4fe', textDim: '#c084fc', accent: '#c084fc' },
-        catppuccin: { name: 'Catppuccin', bg: { type: 'color', value: '#1e1e2e' }, surface: '#181825', surfaceHover: '#313244', surfaceActive: '#45475a', secondary: '#181825', border: '#313244', borderLight: '#313244', text: '#cdd6f4', textSec: '#a6adc8', textDim: '#7f849c', accent: '#cba6f7' },
-        rosepine: { name: 'Rose Pine', bg: { type: 'color', value: '#191724' }, surface: '#1f1d2e', surfaceHover: '#26233a', surfaceActive: '#524f67', secondary: '#26233a', border: '#26233a', borderLight: '#1f1d2e', text: '#e0def4', textSec: '#908caa', textDim: '#6e6a86', accent: '#ebbcba' },
-        ocean: { name: 'Oceanic', bg: { type: 'color', value: '#011627' }, surface: '#0b2942', surfaceHover: '#1d3b53', surfaceActive: '#2d4b63', secondary: '#0b2942', border: '#1d3b53', borderLight: '#0b2942', text: '#d6deeb', textSec: '#92a1b5', textDim: '#63778d', accent: '#7fdbca' },
-        crimson: { name: 'Crimson', bg: { type: 'color', value: '#1a0505' }, surface: '#230a0a', surfaceHover: '#7b0a0aff', surfaceActive: '#7f1d1d', secondary: '#230a0a', border: '#480f0fff', borderLight: '#230a0a', text: '#fef2f2', textSec: '#fecaca', textDim: '#450a0a', accent: '#ef4444' },
-        flame: { name: 'Flame', bg: { type: 'color', value: '#0c0202' }, surface: '#1c0a0a', surfaceHover: '#451a03', surfaceActive: '#9a3412', secondary: '#1c0a0a', border: '#451a03', borderLight: '#9a3412', text: '#fff7ed', textSec: '#fdba74', textDim: '#ea580c', accent: '#f59e0b' }
+        obsidian: {
+            name: 'Obsidian',
+            description: 'The default theme',
+            weight: 1,
+            bg: { type: 'color', value: '#060606' },
+            surface: 'rgba(255, 255, 255, 0.03)',
+            accent: '#ffffff',
+            glassOpacity: 0.03,
+            glowIntensity: 0,
+            borderStyle: '1px solid rgba(255,255,255,0.06)'
+        },
+        phantom: {
+            name: 'Phantom',
+            description: 'Violet haze, mysterious and electric',
+            weight: 1,
+            bg: { type: 'color', value: '#0c0612' },
+            surface: 'rgba(98, 42, 168, 0.08)',
+            accent: '#a855f7',
+            glassOpacity: 0.06,
+            glowIntensity: 0.2,
+            glowColor: '#a855f7',
+            borderStyle: '1px solid rgba(168, 85, 247, 0.15)'
+        },
+        arctic: {
+            name: 'Arctic',
+            description: 'Ice-cold clarity, sharp and open',
+            weight: 1,
+            bg: { type: 'color', value: '#060d17' },
+            surface: 'rgba(56, 189, 248, 0.04)',
+            accent: '#38bdf8',
+            glassOpacity: 0.07,
+            glowIntensity: 0.12,
+            glowColor: '#38bdf8',
+            borderStyle: '1px solid rgba(56, 189, 248, 0.1)'
+        },
+        ember: {
+            name: 'Ember',
+            description: 'Fiery oranges and warm amber',
+            weight: 1,
+            bg: { type: 'color', value: '#0e0602' },
+            surface: 'rgba(234, 88, 12, 0.05)',
+            accent: '#ea580c',
+            glassOpacity: 0.06,
+            glowIntensity: 0.15,
+            glowColor: '#ea580c',
+            borderStyle: '1px solid rgba(234, 88, 12, 0.12)'
+        },
+        crimson: {
+            name: 'Crimson',
+            description: 'Bold reds, intense and alive',
+            weight: 1,
+            bg: { type: 'color', value: '#0a0204' },
+            surface: 'rgba(220, 38, 38, 0.06)',
+            accent: '#ef4444',
+            glassOpacity: 0.06,
+            glowIntensity: 0.15,
+            glowColor: '#ef4444',
+            borderStyle: '1px solid rgba(239, 68, 68, 0.15)'
+        },
+        twilight: {
+            name: 'Twilight',
+            description: 'Soft indigo, calm and focused',
+            weight: 1,
+            bg: { type: 'color', value: '#080810' },
+            surface: 'rgba(99, 102, 241, 0.05)',
+            accent: '#818cf8',
+            glassOpacity: 0.06,
+            glowIntensity: 0.12,
+            glowColor: '#818cf8',
+            borderStyle: '1px solid rgba(129, 140, 248, 0.15)'
+        },
+
+        rose: {
+            name: 'Rose',
+            description: 'Soft pink, elegant and modern',
+            weight: 1,
+            bg: { type: 'color', value: '#0f0608' },
+            surface: 'rgba(244, 63, 94, 0.04)',
+            accent: '#fb7185',
+            glassOpacity: 0.05,
+            glowIntensity: 0.12,
+            glowColor: '#fb7185',
+            borderStyle: '1px solid rgba(251, 113, 133, 0.1)'
+        },
+        nord: {
+            name: 'Nord',
+            description: 'Arctic, muted and minimal',
+            weight: 1,
+            bg: { type: 'color', value: '#0b0f14' },
+            surface: 'rgba(136, 192, 208, 0.04)',
+            accent: '#88c0d0',
+            glassOpacity: 0.05,
+            glowIntensity: 0.08,
+            glowColor: '#88c0d0',
+            borderStyle: '1px solid rgba(136, 192, 208, 0.08)'
+        },
+        sand: {
+            name: 'Sand',
+            description: 'Warm neutrals, earthy and calm',
+            weight: 1,
+            bg: { type: 'color', value: '#0e0c08' },
+            surface: 'rgba(194, 165, 120, 0.05)',
+            accent: '#c2a578',
+            glassOpacity: 0.06,
+            glowIntensity: 0.08,
+            glowColor: '#c2a578',
+            borderStyle: '1px solid rgba(194, 165, 120, 0.08)'
+        }
     },
 
     backgroundPresets: [
-        { id: 'none', name: 'None (Theme Default)', type: 'none' },
-        { id: 'f1 car', name: 'F1 Car', type: 'image', url: 'https://images.pexels.com/photos/14401632/pexels-photo-14401632.jpeg', overlay: 0.15 },
-        { id: 'moon-landing', name: 'Moon Landing', type: 'image', url: 'https://images.pexels.com/photos/41162/moon-landing-apollo-11-nasa-buzz-aldrin-41162.jpeg', overlay: 0.15, objectPosition: 'top left' },
-        { id: 'turtle', name: 'Turtle', type: 'image', url: 'https://images.unsplash.com/photo-1501791187590-9ef2612ba1eb?q=80&w=1932&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', overlay: 0.15, },
-        { id: 'road', name: 'Road', type: 'image', url: 'https://images.unsplash.com/photo-1508233620467-f79f1e317a05', overlay: 0.15 },
-        { id: 'arena', name: 'Arena', type: 'image', url: 'https://images.pexels.com/photos/4500123/pexels-photo-4500123.jpeg', overlay: 0.15 },
-        { id: 'mountain', name: 'Mountain', type: 'image', url: 'https://cdn.jsdelivr.net/gh/evanhnry/brave-wallpapers@main/Brave/clay-banks-u27Rrbs9Dwc-unsplash.jpg', overlay: 0.05 },
+        { id: 'none', name: 'None (Theme Default)', type: 'none', weight: 1 },
+        { id: 'f1 car', name: 'F1 Car', type: 'image', weight: 1, url: 'https://images.pexels.com/photos/14401632/pexels-photo-14401632.jpeg?w=1920&q=80', overlay: 0.35 },
+        { id: 'moon-landing', name: 'Moon Landing', type: 'image', weight: 1, url: 'https://images.pexels.com/photos/41162/moon-landing-apollo-11-nasa-buzz-aldrin-41162.jpeg?w=1920&q=80', overlay: 0.15, objectPosition: 'top left' },
+        { id: 'deep-space', name: 'Deep Space', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80', overlay: 0.38 },
+        { id: 'lightning', name: 'Lightning', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1461511669078-d46bf351cd6e?w=1920&q=80', overlay: 0.38 },
+        { id: 'nebula', name: 'Nebula', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1920&q=80', overlay: 0.38, objectPosition: 'center' },
+        { id: 'city-lights', name: 'City Lights', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1920&q=80', overlay: 0.38 },
+        { id: 'Mountain-clouds', name: 'Mountain Clouds', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80', overlay: 0.38 },
+        { id: 'aurora', name: 'Aurora', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1920&q=80', overlay: 0.38 },
+        { id: 'mountain', name: 'Mountain', type: 'image', weight: 1, url: 'https://raw.githubusercontent.com/evanhnry/brave-wallpapers/refs/heads/main/Brave/clay-banks-u27Rrbs9Dwc-unsplash.jpg' },
+        { id: 'fog', name: 'Fog', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1487621167305-5d248087c724?w=1920&q=80', overlay: 0.38 },
+        { id: 'moon', name: 'Moon', type: 'image', weight: 1, url: 'https://www.nasa.gov/wp-content/uploads/2026/04/art002e009288orig.jpg?w=1920&q=80', overlay: 0.38 },
+        { id: 'canyon', name: 'Canyon', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1768409234914-96f61529b7e2?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=1920&q=80', overlay: 0.38 },
+        { id: 'cave', name: 'Cave', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1766109020990-367125084c35?q=80&w=1471&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=1920&q=80', overlay: 0.08 },
+        { id: 'mountain peak', name: 'Mountain Peak', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1764014588206-3c2647a34911?q=80&w=1511&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=1920&q=80', overlay: 0.08 },
+        { id: 'starry-mountains', name: 'Starry Mountains', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920&q=80', overlay: 0.38 },
+        { id: 'mountain-peaks', name: 'Mountain Peaks', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1783081312236-82cc1126d761?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D', overlay: 0.38 },
+        { id: 'ocean-wave', name: 'Ocean Wave', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1920&q=80', overlay: 0.38 },
+        { id: 'sunset-clouds', name: 'Sunset Clouds', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=1920&q=80', overlay: 0.38 },
+        { id: 'forest-lake', name: 'Forest Lake', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1773613007146-650c070ffc59?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', overlay: 0.08 },
+        { id: 'alpine-lake', name: 'Alpine Lake', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1783586879543-3378ba2eede0?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', overlay: 0.38 },
+        { id: 'waterfall', name: 'Waterfall', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1783473855377-5dc01c0fbd80?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', overlay: 0.3 },
+        { id: 'night-city', name: 'Night City', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1651874012131-3ea07c21d2ec?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', overlay: 0.3 },
+        { id: 'rocky-shore', name: 'Rocky Shore', type: 'image', weight: 1, url: 'https://images.unsplash.com/photo-1780995174272-3515544edd64?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', overlay: 0.38 },
     ],
-
-    cloakPresets: [
-        { name: "Phantom", icon: "/favicon.svg", title: "Phantom Unblocked" },
+cloakPresets: [
+        { name: "Phantom", icon: "/favicon.svg", title: "Phantom" },
         { name: "Edpuzzle", icon: "https://edpuzzle.imgix.net/favicons/favicon-32.png", title: "Edpuzzle" },
         { name: "Google Docs", icon: "https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico", title: "Untitled document - Google Docs" },
         { name: "Canvas", icon: "https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico", title: "Dashboard" },
@@ -128,22 +307,33 @@ window.SITE_CONFIG = {
         { name: "Gmail", icon: "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico", title: "Gmail" },
         { name: "YouTube", icon: "https://www.youtube.com/favicon.ico", title: "YouTube" },
         { name: "Powerschool", icon: "https://waverlyk12.powerschool.com/favicon.ico", title: "Grades and Attendance" },
-        { name: "NewTab", icon: "https://cdn.jsdelivr.net/gh/chromium/chromium@main/chrome/app/theme/default_200_percent/common/favicon_ntp.png", title: "New Tab" },
+        { name: "NewTab", icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIsSURBVFhH7VfdTcMwEO4IjMAIjMAIbAAjdAO6Ad0ANuARidh8Ik7Vx47QETIC6GI7OZ+dS9y+9pM+EeHz+f7tbjY3VMABjw5m79CcHEzvYP4C6Rt+DY9y39U4wL60MGd2oMoO5vwL8yz1VOOIr/vgWXbIGpIhpEPqXQXyQIT5UvYtzJPUr4I2FBRdxaqU1OS7gv3qdHSw24KCQNs7NDuK0hG4ryGAO3nWLGaKb1+lpBYdzHv8dmio58fDOzRbLkuGHIAH6vuSUX5mlCllB0wHTgIO5jOEfRf/R4e1sG+yQ8h4nmM/lLIIBhaMcPgZNlDvRo8obw72FGXoAK1A+V766+sllyPj+NkD0pxPHlOY43cH81FQlrBF8zbpbHZyPegfnRohrO1lXr1HUlGR415lnvRc9wApxAvSr6dFqTFGzacwXydy3eGAXIgXywHfD/n6HP2+SgOKBYO4vlBUCWMKlKiVUjDc8VIwmeF6a3ny1ClFOzo2IrahpGytFlZpQ3umsEedSsuW2nA2XElr0QG5Z0NqkjHt0LxKPRMLg4iw4F02isloqnjZsuEhk+kIes5cNgE9veSGlPZV7ikhj9DExXfBzC04kmqCCo3COF210x3gL6h8n9+reB8R5v+qdotcV3i253IqlBGakbedlsIL34V6JHjbzd+Utv5RGkHKtc7gBRXeCFIGq8Ouwf8wSQ3hBSXbjtYWq/0ShGFFExM8rGHohJ9mTXnI3DCDf1FIiX8RAXxwAAAAAElFTkSuQmCC", title: "New Tab" },
         { name: "nothing", icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", title: "​" },
     ],
 
     news: {
         enabled: true,
-        title: "March Madness",
-        icon: "fa-basketball",
-        date: "2026 03/26",
-        prompt: `Today is March 26, 2026. 4 biggest March Madness results from the last 24 hours.
-Prioritize upsets, overtime, and buzzer-beaters. Skip boring blowouts unless a low seed caused it.
-NEVER use mascot nicknames — always use full school names in both headlines and summaries.
-Summaries must add NEW context not in the headline (bracket impact, history, streaks). Never just restate the score.
-Only report real, verified and new or upcoming results. If unsure, do not include it.
-Format: * Headline with seeds and score | Source | Summary under 12 words using school names only.
-Example: * (15) Saint Peter's stuns (2) Kentucky 85-79 | ESPN | First 15-seed upset of the tournament with star player scoring 40 points.
-Or something like : upcoming (3) MSU vs (2)Purdue game on 3/29/2026 yada yada.`
+        title: "News",
+        icon: "fa-globe",
+        model: "groq/openai/gpt-oss-120b",
+        prompt: `Pick 2 big national news stories from this week. Use this format: Title - Description. Keep it short. No URLs, links, or citations.`
+    },
+    ai: {
+        defaultSystemPrompt: "You are Phantom, a fast and direct AI assistant. You don't waste words. You answer questions clearly, help with homework, explain concepts, write code, and have natural conversations. You're sharp, a little witty, and you never talk down to people. You adapt to how the user talks: casual if they're casual, detailed if they need depth.",
+        allowCustomPrompt: true,
+        defaultTextModel: "groq/openai/gpt-oss-120b",
+        textModels: [
+            "groq/openai/gpt-oss-120b",
+            "deepseek/deepseek-v4-flash",
+            "openai/gpt-5.4-nano",
+
+        ],
+        textModelsEnabled: {},
+        defaultImageModel: "flux",
+        imageModels: ["flux",],
+        imageModelsEnabled: {}
+    },
+    games: {
+        enabledLibraries: ["gnmath", "ugs", "gmshelf"]
     }
 }

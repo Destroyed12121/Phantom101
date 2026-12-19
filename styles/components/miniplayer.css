@@ -1,0 +1,250 @@
+/* Z-stack: miniplayer 1100, above modal 1000, below palette 2000. */
+.miniplayer {
+    position: relative;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-sans);
+    color: var(--text);
+}
+
+.mp-box-art {
+    flex: none;
+    overflow: hidden;
+    background: var(--chrome-hover);
+}
+
+.mp-box-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.mp-box-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.mp-box-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mp-title,
+.mp-artist {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mp-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.mp-artist {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.mp-box-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.mp-box-controls button,
+.mp-close-btn {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.mp-box-controls button:hover,
+.mp-box-controls button:focus-visible,
+.mp-close-btn:hover {
+    color: var(--text);
+    background: var(--chrome-hover);
+    outline: none;
+}
+
+.mp-box-controls button.active {
+    color: var(--accent);
+}
+
+.mp-box-controls .mp-play-btn {
+    color: var(--text);
+    font-size: 13px;
+}
+
+.mp-box-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    cursor: pointer;
+    background: var(--chrome-hover);
+}
+
+.mp-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+}
+
+.miniplayer.docked {
+    height: 44px;
+    max-width: 380px;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 6px;
+    padding: 0 4px 0 6px;
+    border: 1px solid var(--chrome-border);
+    border-radius: 12px;
+    background: var(--chrome-hover);
+    overflow: hidden;
+}
+
+.miniplayer.docked .mp-box-art {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+}
+
+.miniplayer.docked .mp-box-info {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+}
+
+.miniplayer.docked .mp-shuffle-btn,
+.miniplayer.docked .mp-radio-btn,
+.miniplayer.docked .mp-drag-handle {
+    display: none;
+}
+
+.miniplayer.docked .mp-box-content {
+    display: contents;
+}
+
+.miniplayer.docked .mp-close-btn {
+    order: 9;
+    width: 22px;
+    font-size: 11px;
+}
+
+.miniplayer.box-style {
+    position: fixed;
+    right: 84px;
+    bottom: 20px;
+    z-index: var(--z-topbar, 1100);
+    width: 300px;
+    max-width: calc(100vw - 100px);
+    height: 64px;
+    padding: 0 8px;
+    border: 1px solid var(--chrome-border);
+    border-radius: var(--chrome-radius);
+    background: var(--chrome-bg-strong);
+    backdrop-filter: var(--chrome-filter);
+    -webkit-backdrop-filter: var(--chrome-filter);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.miniplayer.box-style .mp-box-art {
+    width: 46px;
+    height: 46px;
+    border-radius: 9px;
+}
+
+.miniplayer.box-style .mp-box-content {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+}
+
+.miniplayer.box-style .mp-box-info {
+    padding-right: 24px;
+}
+
+.miniplayer.box-style .mp-box-controls button {
+    width: 26px;
+    height: 24px;
+}
+
+.miniplayer.box-style .mp-close-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    z-index: 2;
+}
+
+.mp-drag-handle {
+    position: absolute;
+    inset: 0 34px auto 0;
+    height: 14px;
+    cursor: move;
+    z-index: 1;
+}
+
+.miniplayer.mp-loading {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.miniplayer.mp-loading button,
+.miniplayer.mp-loading .mp-drag-handle,
+.miniplayer.mp-disabled {
+    pointer-events: none;
+}
+
+.miniplayer.mp-disabled {
+    display: none !important;
+}
+
+html.mp-floating-visible #back-to-top {
+    bottom: 96px;
+}
+
+@media (max-width: 900px) {
+    .miniplayer.docked .mp-box-info,
+    .miniplayer.docked #mp-prev,
+    .miniplayer.docked #mp-next {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .miniplayer.docked {
+        height: 38px;
+        padding: 0 2px 0 4px;
+        gap: 4px;
+    }
+
+    .miniplayer.docked .mp-close-btn {
+        display: none;
+    }
+
+    .miniplayer.box-style {
+        left: 12px;
+        right: 74px;
+        width: auto;
+    }
+}

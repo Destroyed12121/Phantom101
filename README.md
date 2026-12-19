@@ -1,83 +1,74 @@
-# Phantom Unblocked
-### Unblocked.
+<div align="center">
 
-**Phantom** is a lightweight, premium entertainment platform built for speed and stealth. Phantom provides everything you need to play games, watch movies, and browse the web freely.
+# phantom.
 
----
+**Games, movies, music, YouTube, AI and a web proxy. One tab.**
 
-## Key Features
+Free and ad-free.
 
-### Entertainment & Media
-*   **Youtube and Twitch**: Watch your favorite creators completely unblocked.
-*   **Massive Game Library**: Thousands of unblocked games ready to play and download instantly.
-*   **Movies & TV**: Stream your favorite shows directly through the integrated player.
-*   **Music on the Go**: A global music engine with mini-player support for background listening.
-*   **Phantom AI**: A built-in chat assistant powered by `pollinations.ai` for help or quick questions.
-
-### Advanced Browsing & Stealth
-*   **Stealth Browser**: proxy powered by Scramjet and Wisp to bypass most filters.
-*   **Panic Key (`Ctrl+Shift+X`)**: Instantly swap your tab to a "safe" page like Google Drive.
-*   **Tab Cloaking**: Disguise your tab as Google Classroom, Drive, or Gmail with one click.
-*   **History Masking**: Launch in an `about:blank` window to keep your browsing history clean.
-*   **Unblock**: Unblock the site for securly by adding `?unblock` to a bookmark, spamming for a few seconds and clicking anywhere to enable leave comformation and unblock the site.
-
-### Customization
-*   **Dynamic Themes**: Choose from curated themes like Abyss, Midnight, and Rose Pine or create your own.
-*   **Custom Backgrounds**: Use our beautiful presets or use your own image or video URL.
-*   **Integrated Code Editor**: A full web-based editor for development and code running.
+</div>
 
 ---
 
-## Configuration
+## What's inside
 
-Hosting your own version? You can quickly customize the experience by editing `config.js` in the root directory:
+| | |
+|---|---|
+| **Games** | Thousands of browser games from several libraries, with search, filters, favorites and live player counts. |
+| **Movies & TV** | A featured spotlight, browsable rows, My List and resume where you left off. |
+| **Watch** | YouTube and Twitch, with continue watching. |
+| **Music** | Search any song, build playlists, and keep listening from the topbar miniplayer while you browse. |
+| **Cloud gaming** | Big games like Fortnite and Roblox, streamed through CloudMoon. Nothing to install. |
+| **AI Chat** | A built-in assistant with live web search, image generation and file uploads. |
+| **Community chat** | Rooms, DMs, mentions and notifications, built into every page. |
+| **Search** | A web proxy powered by Scramjet and Wisp. |
 
-*   **Cloaking**: Set your default disguise tab titles and icons.
-*   **Panic Redirect**: Change the shortcut or the page you escape to.
-*   **Wisp Servers**: Configure your own proxy endpoints for better speed.
-*   **Themes**: Add or modify the core color palettes.
+Everything starts from one search box on the homepage: type a game, a movie or a website and go.
 
----
+## Shortcuts
 
-## Hosting?
+| Keys | Does |
+|---|---|
+| `/` | Focus search on most pages |
+| `Ctrl` + `Y` | Command menu: jump to any page or change a setting |
+| `Ctrl` + `X` | Panic key: instantly swap to a safe page (key and page are configurable) |
 
-The `min` branch contains the minified version of the codebase, which reduces load times and bandwidth usage, providing the **best possible performance**.
+## Make it yours
 
----
+- **Themes**: Obsidian, Phantom, Arctic, Ember, Crimson, Twilight, Rose, Nord and Sand, or build your own.
+- **Backgrounds**: 24 built-in wallpapers, or use your own image or video.
+- **Tab cloaking**: make the tab look like Classroom, Docs, Canvas, Gmail and more, with optional rotation.
+- **about:blank launch**: open Phantom in a blank tab that stays out of your history.
 
-## Legal & Rules
+Every page follows your theme, and stays readable on any wallpaper.
 
-Phantom is free to use and open for forks, but we ask that you follow these simple rules under the **PolyForm Noncommercial License 1.0.0**:
+## Hosting your own
 
-1.  **Non-Commercial**: This is a community project—don't sell it or use it for profit.
-2.  **Give Credit**: If you host a modified version, include a "Modified from Phantom" link back to the [official repo](https://github.com/Destroyed12121/Phantom101).
-3.  **Source Integrity**: Keep all existing copyright notices in the source code.
+This branch is the built, minified site: plain HTML, CSS and JS with no build step and no server. Drop it on any static host (GitHub Pages, Cloudflare Pages, Netlify, Surge) and it works.
 
-For the full legal text, check out the [LICENSE](LICENSE) file. Credits can be found in `pages/extra.html`.
+Customize it by editing `config.js`:
 
----
+| Key | Controls |
+|---|---|
+| `name`, `brandName` | Site name and logo text |
+| `pages`, `disabledPages` | Which pages exist and which show in the topbar |
+| `defaults` | Starting settings: panic key, cloak, game library, search engine and more |
+| `themePresets`, `backgroundPresets`, `cloakPresets` | The themes, wallpapers and disguises people can pick |
+| `wispServers` | Proxy servers for the Search page |
+| `quotes`, `greetingQuotes`, `changelog` | The copy around the site |
+| `ai`, `news` | AI models and the daily news ticker |
+| `discord` | Your invite link |
 
-## Phantom Links (or not)
-From links tab in the credits page.
+Community chat, AI, news and video search run on Phantom's hosted services, so they keep working on a fork.
 
-1.  [phantom101.surge.sh](https://phantom101.surge.sh)
-2.  [lcc-games-beta.pages.dev](https://lcc-games-beta.pages.dev)
-3.  [127.0.0.1](http://127.0.0.1)
-4.  [branch-main-b9d5d42.appwrite.network](https://branch-main-b9d5d42.appwrite.network)
-5.  [netenyahu-owns-talon.appwrite.network](https://netenyahu-owns-talon.appwrite.network)
-6.  [talon101.appwrite.network](https://talon101.appwrite.network)
-7.  [tushyboynetesite.onrender.com](https://tushyboynetesite.onrender.com)
-8.  [phantomlol.surge.sh](https://phantomlol.surge.sh)
-9.  [solarizee674.github.io](https://solarizee674.github.io)
-10. [xounkn.github.io](https://xounkn.github.io)
-11. [destroyed12121.github.io](https://destroyed12121.github.io)
-12. [phantom103.surge.sh](https://phantom103.surge.sh)
-13. [phantom101.appwrite.network](https://phantom101.appwrite.network)
-14. [phantomtesting.surge.sh](https://phantomtesting.surge.sh)
-15. [69c5914193bc2da78e68.appwrite.network](https://69c5914193bc2da78e68.appwrite.network)
-16. [phantomtesting3.surge.sh](https://phantomtesting3.surge.sh)
-17. [branch-testing-c0345d7.appwrite.network](https://branch-testing-c0345d7.appwrite.network)
-18. [parachute45.bitbucket.io](https://parachute45.bitbucket.io)
-19. [phantom202.surge.sh](https://phantom202.surge.sh)
-20. [phantomtesting5.surge.sh](https://phantomtesting5.surge.sh)
+## License
 
+Phantom is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). In short:
+
+1. **No commercial use.** Don't sell it or make money from it.
+2. **Give credit.** If you host a modified version, include a visible "Modified from Phantom" link back to this repo.
+3. **Keep the notices.** Leave existing copyright and license notices in place.
+
+## Credits
+
+Phantom is built on a lot of other people's work: gn-math, Ultimate Game Stash, PeteZah Games, TMDB, Titanium Network, Mercury Workshop, Groq, Pollinations, CloudMoon and more. The full list is on the **About** page.

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bg</title>
+    <script src="../../config.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Destroyed12121/sjassets@02f96a39d00e02521dbde4a9a8fff8e536eab28b/JS/sj.all.js" integrity="sha256-we0d+Pi6gsItNVjLAQyIsLuNMh0G7PYHw2YCnt8lJEw=" crossorigin="anonymous" defer></script>
+    <script type="module">
+        import * as BareMux from "https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.9/dist/index.mjs";
+        window.BareMux = BareMux;
+        window.bareMuxReady = true;
+        window.parent.postMessage({ type: 'bg-relay-ready' }, window.location.origin);
+    </script>
+</head>
+
+<body>
+    <script>
+        const DEFAULT_WISP = window.SITE_CONFIG?.defaultWisp || "wss://glseries.net/wisp/";
+        let connectionInstance = null;
+        let initPromise = null;
+
+        function getWispCandidates() {
+            const candidates = [];
+            try {
+                const s = JSON.parse(localStorage.getItem("phantom_settings") || "{}");
+                if (s && typeof s === 'object') {
+                    if (s.proxServer) candidates.push(s.proxServer);
+                    if (Array.isArray(s.customWisps)) candidates.push(...s.customWisps.map(w => w && w.url).filter(Boolean));
+                }
+            } catch(e) {}
+            try {
+                const legacy = localStorage.getItem("proxServer");
+                if (legacy) candidates.push(legacy);
+            } catch(e) {}
+
+            candidates.push(DEFAULT_WISP);
+            if (Array.isArray(window.SITE_CONFIG?.wispServers)) {
+                candidates.push(...window.SITE_CONFIG.wispServers.map(w => w.url));
+            }
+
+            return [...new Set(candidates.filter(Boolean))];
+        }
+
+        async function createConnection(wispUrl) {
+            const conn = new BareMux.BareMuxConnection("../../discover/bareworker.js");
+            await conn.setTransport(
+                "https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@2.1.28/dist/index.mjs",
+                [{ wisp: wispUrl }]
+            );
+            return conn;
+        }
+
+        async function ensureConnection(forceNew = false) {
+            if (connectionInstance && !forceNew) return connectionInstance;
+            if (initPromise && !forceNew) return initPromise;
+
+            initPromise = (async () => {
+                let retries = 0;
+                while (!window.BareMux && retries < 50) {
+                    await new Promise(r => setTimeout(r, 100));
+                    retries++;
+                }
+
+                if (!window.BareMux) {
+                    throw new Error('BareMux not ready');
+                }
+
+                let lastError = null;
+                for (const wispUrl of getWispCandidates()) {
+                    try {
+                        connectionInstance = await createConnection(wispUrl);
+                        return connectionInstance;
+                    } catch (err) {
+                        lastError = err;
+                        connectionInstance = null;
+                    }
+                }
+
+                throw lastError || new Error('No Wisp servers available');
+            })();
+
+            return initPromise;
+        }
+
+        async function relayImage(url, requestId) {
+            try {
+                let response = null;
+                let lastError = null;
+
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        const conn = await ensureConnection(attempt > 0);
+                        const client = new window.BareMux.BareClient(conn);
+                        response = await client.fetch(url);
+                        if (response.ok) break;
+                        lastError = new Error(`HTTP ${response.status}`);
+                    } catch (err) {
+                        lastError = err;
+                        connectionInstance = null;
+                        initPromise = null;
+                    }
+                }
+
+                if (!response || !response.ok) throw lastError || new Error('Relay fetch failed');
+
+                const blob = await response.blob();
+                const reader = new FileReader();
+
+                return new Promise((resolve) => {
+                    reader.onload = () => {
+                        window.parent.postMessage({
+                            type: 'bg-relay-response',
+                            requestId,
+                            success: true,
+                            data: reader.result,
+                            contentType: blob.type || 'image/jpeg'
+                        }, window.location.origin);
+                        resolve();
+                    };
+                    reader.onerror = () => {
+                        window.parent.postMessage({
+                            type: 'bg-relay-response',
+                            requestId,
+                            success: false,
+                            error: 'Failed to read blob'
+                        }, window.location.origin);
+                        resolve();
+                    };
+                    reader.readAsDataURL(blob);
+                });
+            } catch (error) {
+                try {
+                    const fallbackRes = await fetch(url, { mode: 'cors' });
+                    if (fallbackRes.ok) {
+                        const blob = await fallbackRes.blob();
+                        const reader = new FileReader();
+                        return new Promise((resolve) => {
+                            reader.onload = () => {
+                                window.parent.postMessage({
+                                    type: 'bg-relay-response',
+                                    requestId,
+                                    success: true,
+                                    data: reader.result,
+                                    contentType: blob.type || 'image/jpeg'
+                                }, window.location.origin);
+                                resolve();
+                            };
+                            reader.onerror = () => {
+                                window.parent.postMessage({
+                                    type: 'bg-relay-response',
+                                    requestId,
+                                    success: false,
+                                    error: 'Fallback read failed'
+                                }, window.location.origin);
+                                resolve();
+                            };
+                            reader.readAsDataURL(blob);
+                        });
+                    }
+                } catch (e) {}
+
+                window.parent.postMessage({
+                    type: 'bg-relay-response',
+                    requestId,
+                    success: false,
+                    error: error.message
+                }, window.location.origin);
+            }
+        }
+
+        window.addEventListener('message', async (e) => {
+            if (e.origin !== window.location.origin) return;
+            if (e.source !== window.parent) return;
+            if (e.data?.type === 'bg-relay-request' && e.data.url && e.data.requestId) {
+                await relayImage(e.data.url, e.data.requestId);
+            }
+        });
+    </script>
+</body>
+
+</html>
