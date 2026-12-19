@@ -444,7 +444,8 @@ if (isPlayerPage) {
         titleEl.textContent = title || (type === 'game' ? 'Game' : 'Movie');
         const applyBrandName = () => {
             const name = window.SITE_CONFIG?.fullName || window.SITE_CONFIG?.name || 'Phantom';
-            document.title = `${titleEl.textContent || title || 'Player'} — ${name}`;
+            const label = titleEl.textContent || title || 'Player';
+            document.title = type === 'game' ? label : `${label} — ${name}`;
             return name;
         };
         applyBrandName();
